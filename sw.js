@@ -3,7 +3,7 @@
 // 2. Pinned library and font files (CDN): cache first. They are version-locked, so they never change
 //    and each phone downloads them once.
 // 3. Patient data and sign-in requests are never cached.
-const CACHE = 'outlier-medical-consult-shell-v19';
+const CACHE = 'outlier-medical-consult-shell-v20';
 const LIB_CACHE = 'outlier-medical-consult-libs-v1';
 const SHELL = ['./index.html', './404.html', './check.html', './assets/theme.css', './icons.js', './app.js', './phase3.js', './phase4.js',
   './manifest.json', './assets/logo-mark.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];

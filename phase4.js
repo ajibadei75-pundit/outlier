@@ -138,6 +138,28 @@ Object.keys(ACCESS).forEach(k => { if (ACCESS[k].includes('super_admin') && !ACC
 NAV.forEach(n => { if (n.roles && n.roles.includes('super_admin') && !n.roles.includes('admin')) n.roles.push('admin'); });
 QUICK.admin = QUICK.super_admin;
 
+
+/* ---------- PASSWORD SHOW / HIDE: applied to every password field on every screen ---------- */
+function pwToggles() {
+  document.querySelectorAll('input[type="password"]:not([data-pw])').forEach(function (inp) {
+    inp.dataset.pw = '1';
+    if (inp.parentElement && inp.parentElement.classList.contains('pw-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'pw-wrap';
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Show'; b.setAttribute('aria-label', 'Show password');
+    b.onclick = function () {
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      b.textContent = show ? 'Hide' : 'Show';
+      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    };
+    wrap.appendChild(b);
+  });
+}
+
 /* ---------- ROLE ACCESS: one clear rule per page ---------- */
 ACCESS['/patient'] = ACCESS['/patient'].filter(r => r !== 'pharmacist');
 NAV.push({ href: '#/account', label: 'My account', icon: 'user', roles: null });
@@ -199,7 +221,7 @@ window.shell = function (title, content) {
       </a>
       <div class="nav-label hide-collapsed">Workspace</div>
       ${nav}
-      <div class="side-foot"><b>${esc(me.full_name)}</b><span>${esc(ROLE_LABELS[me.role] || me.role)}</span></div>
+      <div class="side-foot"><b>${esc(me.full_name)}</b><span>${esc(ROLE_LABELS[me.role] || me.role)}</span><div class="side-theme">${themeToggle()}</div></div>
     </aside>
     <div class="backdrop" id="backdrop"></div>
     <div class="main">
@@ -221,7 +243,7 @@ window.shell = function (title, content) {
   $('#backdrop').onclick = closeMenu;
   $('#collapse').onclick = () => $('#shell').classList.toggle('collapsed');
   $('#logout').onclick = async () => { await audit('logout', me.email); await sb.auth.signOut(); go('#/login'); };
-  wireTheme(); icons(); updateBell(); syncInstall(); countUp();
+  wireTheme(); icons(); updateBell(); syncInstall(); countUp(); pwToggles();
 };
 
 /* ---------- PUBLIC LAYOUT ---------- */
@@ -244,7 +266,7 @@ window.publicLayout = function (content) {
     </nav>
   </header>
   <main id="main" tabindex="-1">${content}</main>`;
-  wireTheme(); icons(); syncInstall(); revealOnScroll();
+  wireTheme(); icons(); syncInstall(); revealOnScroll(); pwToggles();
 };
 
 /* ---------- WELCOME ---------- */
@@ -325,7 +347,7 @@ window.welcome = function () {
     </div>
     <div class="wrap f-bottom">
       <p>Patient records and staff dashboards are never publicly accessible.</p>
-      <p>&copy; ${new Date().getFullYear()} Outlier Medical Consult</p>
+      <div class="foot-theme">${themeToggle()}</div><p>&copy; ${new Date().getFullYear()} Outlier Medical Consult</p>
     </div>
   </footer>`);
 };

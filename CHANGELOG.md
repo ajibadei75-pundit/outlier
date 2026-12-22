@@ -9,3 +9,8 @@
 - Encrypted backups with retention and a verification tool.
 - Installable app with offline app files and a connection check page.
 - Tested: 189 role-and-page combinations and 108 access checks; database access tests.
+
+## 1.0.1
+- Phone layout: smaller heading and body sizes, hero and cards fit the screen width, buttons full width, 16px fields (no zoom on iPhone).
+- Show / hide on every password field (sign-in, change password, My account, and any new password field).
+- Day/Night switch in the header, the sidebar, and the footer; one size everywhere.
