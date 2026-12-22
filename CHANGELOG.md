@@ -38,3 +38,8 @@
 - Brand colour bar under the header restored.
 - On phones, page links (About, Departments) appear only in the menu; the header shows the logo, Staff Login and the menu button, and nothing overlaps.
 - Moderate heading, body and menu sizes for phones.
+
+## 1.1.3
+- Phones: top bar shows brand, Day/Night button, and menu button with clear spacing. Nothing overlaps.
+- Staff Login moved into the menu (full-width button under About and Departments).
+- Wide screens unchanged: links, Day/Night switch and Staff Login in the top bar.

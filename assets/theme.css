@@ -832,3 +832,30 @@ details.card > .perm-summary{margin:0}
   .staff-btn{padding:0 .7rem;font-size:.85rem}
   .hero h1{font-size:1.45rem}
 }
+
+/* =====================================================================
+   v25: phone top bar = brand | theme | menu, with clear spacing.
+   Staff Login moves into the menu. Nothing overlaps.
+   ===================================================================== */
+.public-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.public-top .brand{flex:1 1 0;min-width:0;max-width:calc(100% - 140px)}
+.public-top .brand-text{min-width:0;flex:1 1 auto}
+.public-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.public-actions .theme-icon{margin:0}
+.nav-toggle{margin:0}
+.drawer-links a.drawer-cta{margin-top:.9rem;background:var(--brand);color:#fff;justify-content:center;min-height:48px}
+.drawer-foot{display:none}
+
+@media (max-width:680px){
+  .public-top{padding:.6rem .85rem;gap:10px}
+  .public-top .brand{max-width:none;flex:1 1 auto}
+  .public-top .brand-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .public-actions{gap:10px}
+  .public-actions .theme-icon{width:44px;height:44px;min-width:44px}
+  .nav-toggle{width:44px;height:44px;min-width:44px}
+  .theme-switch{display:none!important}
+}
+@media (max-width:360px){
+  .public-top{gap:8px}
+  .public-actions{gap:8px}
+}

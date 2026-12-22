@@ -249,13 +249,17 @@ window.shell = function (title, content) {
 
 /* ---------- PUBLIC LAYOUT ---------- */
 window.publicLayout = function (content, opts = {}) {
-  // Decide the layout once from the screen width, so links can never sit on top of the logo on phones
+  // Phones: theme button and menu button in the top bar; Staff Login lives in the menu.
+  // Wide screens: page links, install, theme switch and Staff Login in the top bar.
   const wide = window.matchMedia('(min-width: 681px)').matches;
-  const desk = wide && !opts.minimal ? `
+  const minimal = !!opts.minimal;
+  const actions = minimal ? '' : wide ? `
       <a class="nav-link" href="#about">About</a>
       <a class="nav-link" href="#departments">Departments</a>
       ${installHTML()}
-      ${themeToggle()}` : '';
+      ${themeToggle()}
+      <a class="btn btn-sm staff-btn" href="#/login">Staff Login</a>` : `
+      ${themeToggle()}`;
   $('#root').innerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="notice-bar"><div class="inner"><span>Secure Staff Portal for Community Outreach</span></div></div>
@@ -264,14 +268,13 @@ window.publicLayout = function (content, opts = {}) {
       <span class="brand-plate"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span>
       <span class="brand-text"><span class="brand-name">Outlier Medical Consult</span><small>Outreach management</small></span>
     </a>
-    ${opts.minimal ? '' : `
+    ${minimal ? '' : `
     <nav class="public-actions" aria-label="Site">
-      ${desk}
-      <a class="btn btn-sm staff-btn" href="#/login">Staff Login</a>
+      ${actions}
       <button type="button" class="icon-btn nav-toggle" id="nav-open" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
     </nav>`}
   </header>
-  ${opts.minimal ? '' : `
+  ${minimal ? '' : `
   <div class="drawer-back" id="drawer-back" hidden></div>
   <aside class="drawer" id="mnav" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
     <div class="drawer-head">
@@ -281,8 +284,8 @@ window.publicLayout = function (content, opts = {}) {
     <nav class="drawer-links" aria-label="Mobile">
       <a href="#about">About</a>
       <a href="#departments">Departments</a>
+      <a href="#/login" class="drawer-cta">Staff Login</a>
     </nav>
-    <div class="drawer-foot">${themeToggle()}</div>
   </aside>`}
   <main id="main" tabindex="-1">${content}</main>`;
   wireTheme(); icons(); syncInstall(); revealOnScroll(); pwToggles(); wireDrawer();
