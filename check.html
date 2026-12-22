@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connection check | Outlier Medical Consult</title>
+<style>
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#0F2A47;padding:1rem}
+  main{max-width:640px;margin:0 auto}
+  h1{font-size:1.3rem;margin:.5rem 0 .25rem}
+  p.lead{color:#4A5B70;margin:0 0 1rem}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  td{padding:.6rem .4rem;border-bottom:1px solid #E1E8F1;vertical-align:top}
+  td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+  .ok{color:#1E6B2E}.bad{color:#B42318}.warn{color:#8A4A00}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+  button,a.btn{min-height:44px;padding:.6rem 1rem;border-radius:10px;border:1px solid #6E8299;background:#fff;color:#004890;font:600 .95rem system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  button.primary{background:#004890;color:#fff;border-color:#004890}
+  textarea{width:100%;min-height:150px;font:13px ui-monospace,monospace;border:1px solid #6E8299;border-radius:10px;padding:.6rem;box-sizing:border-box}
+  @media (prefers-color-scheme: dark){body{background:#061A33;color:#EAF2FB}td{border-color:#1E4877}button,a.btn{background:#0C2A4D;color:#EAF2FB;border-color:#5F86B0}textarea{background:#0C2A4D;color:#EAF2FB;border-color:#5F86B0}.ok{color:#7BD08F}.bad{color:#FF8A80}.warn{color:#F5C77A}}
+</style></head>
+<body><main>
+  <h1>Connection check</h1>
+  <p class="lead">Takes about 10 seconds. Nothing is stored or sent except the results, which you can copy and send to support.</p>
+  <table id="res"><tr><td>Running checks…</td><td></td></tr></table>
+  <div class="row">
+    <button class="primary" id="again" type="button">Run again</button>
+    <button id="copy" type="button">Copy report</button>
+    <button id="reset" type="button">Clear app data and reload</button>
+    <a class="btn" href="index.html">Open the app</a>
+  </div>
+  <textarea id="report" readonly aria-label="Report" hidden></textarea>
+</main>
+<script>
+(function () {
+  var SUPA = 'https://axlvaoqstafnhidzquar.supabase.co';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4bHZhb3FzdGFmbmhpZHpxdWFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4OTE2NTgsImV4cCI6MjExMzQ2NzY1OH0.ZbsAuJCzzI3p3GKFYseegWAoRB4MtV76-_qBuXW-Qtc';
+  var rows = [], lines = [];
+  function add(label, status, detail) { rows.push([label, status, detail || '']); }
+  function timed(url, opts) {
+    var t0 = performance.now();
+    return fetch(url, Object.assign({ cache: 'no-store' }, opts || {})).then(function (r) {
+      return { ms: Math.round(performance.now() - t0), ok: r.ok, status: r.status };
+    });
+  }
+  function supports(code) { try { new Function(code); return true; } catch (e) { return false; } }
+
+  function run() {
+    rows = []; lines = [];
+    add('Browser', 'info', navigator.userAgent.replace(/\s+\S+\/[\d.]+$/, '').slice(0, 120));
+    add('Screen', 'info', window.innerWidth + ' x ' + window.innerHeight + ' px, pixel ratio ' + (window.devicePixelRatio || 1));
+    add('Online', navigator.onLine ? 'ok' : 'bad', navigator.onLine ? 'Yes' : 'No: the device is offline');
+    add('Installed as app', 'info', (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'Yes' : 'No');
+    add('Modern JavaScript', supports('a?.b ?? c') ? 'ok' : 'bad', supports('a?.b ?? c') ? 'Supported' : 'Too old: update the phone browser (iOS 14+ or Android Chrome 80+)');
+    add('Service worker', 'serviceWorker' in navigator ? 'ok' : 'warn', 'serviceWorker' in navigator ? 'Supported' : 'Not supported');
+
+    var swP = ('serviceWorker' in navigator) ? navigator.serviceWorker.getRegistrations().then(function (rs) {
+      add('Offline copy registered', rs.length ? 'ok' : 'warn', rs.length ? 'Yes' : 'No (first visit, or cleared)');
+    }) : Promise.resolve();
+
+    var files = ['index.html', 'assets/theme.css', 'icons.js', 'app.js', 'phase3.js', 'phase4.js'];
+    var fileP = Promise.all(files.map(function (f) {
+      return timed('./' + f).then(function (r) {
+        add('File ' + f, r.ok ? (r.ms > 2000 ? 'warn' : 'ok') : 'bad', (r.ok ? r.ms + ' ms' : 'HTTP ' + r.status));
+      }, function () { add('File ' + f, 'bad', 'Could not load (network or blocked)'); });
+    }));
+
+    var serverP = timed(SUPA + '/auth/v1/health', { headers: { apikey: ANON } }).then(function (r) {
+      add('Sign-in server', r.ok ? (r.ms > 3000 ? 'warn' : 'ok') : 'bad', r.ok ? r.ms + ' ms' : 'HTTP ' + r.status);
+    }, function () { add('Sign-in server', 'bad', 'Cannot reach the server. Check the connection, a VPN, or a blocked site filter.'); });
+
+    var libP = timed('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js').then(function (r) {
+      add('Library server (CDN)', r.ok ? (r.ms > 3000 ? 'warn' : 'ok') : 'bad', r.ok ? r.ms + ' ms' : 'HTTP ' + r.status);
+    }, function () { add('Library server (CDN)', 'bad', 'Cannot reach cdn.jsdelivr.net'); });
+
+    return Promise.all([swP, fileP, serverP, libP]).then(render);
+  }
+
+  function render() {
+    var order = { bad: 0, warn: 1, ok: 2, info: 3 }, labelFor = { ok: 'OK', bad: 'Problem', warn: 'Slow or check', info: '' };
+    var html = '';
+    rows.forEach(function (r) {
+      html += '<tr><td>' + esc(r[0]) + (r[2] ? '<br><span style="font-weight:400;color:#4A5B70;font-size:.88rem">' + esc(r[2]) + '</span>' : '') +
+        '</td><td class="' + (r[1] === 'ok' ? 'ok' : r[1] === 'bad' ? 'bad' : r[1] === 'warn' ? 'warn' : '') + '">' + labelFor[r[1]] + '</td></tr>';
+    });
+    document.getElementById('res').innerHTML = html;
+    var out = ['Outlier Medical Consult connection report', new Date().toISOString()];
+    rows.forEach(function (r) { out.push(r[0] + ': ' + (labelFor[r[1]] || '') + (r[2] ? ' (' + r[2] + ')' : '')); });
+    var box = document.getElementById('report'); box.hidden = false; box.value = out.join('\n');
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  document.getElementById('again').onclick = function () { document.getElementById('res').innerHTML = '<tr><td>Running checks…</td><td></td></tr>'; run(); };
+  document.getElementById('copy').onclick = function () {
+    var box = document.getElementById('report'); box.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(box.value).catch(function () { document.execCommand('copy'); });
+    else document.execCommand('copy');
+  };
+  document.getElementById('reset').onclick = function () {
+    var jobs = [];
+    if ('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (x) { return x.unregister(); })); }));
+    if ('caches' in window) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    Promise.all(jobs).then(function () { location.href = 'index.html'; }, function () { location.href = 'index.html'; });
+  };
+  run();
+})();
+</script>
+</body></html>
