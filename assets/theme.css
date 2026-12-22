@@ -602,3 +602,66 @@ details.card > .perm-summary{margin:0}
   .stats .inner{grid-template-columns:1fr}
   .public-top nav .nav-link{display:none}
 }
+
+/* =====================================================================
+   v21: one clean header on phones, one switch per screen, consistent type.
+   Pattern follows common mobile app-bar design: brand left, actions right,
+   44 px touch targets, and no more than one theme control per view.
+   ===================================================================== */
+
+/* Which theme control shows: full switch on wide screens, round icon on phones */
+.theme-icon{display:none}
+@media (max-width:680px){
+  .theme-switch{display:none}
+  .theme-icon{display:inline-grid;place-items:center}
+}
+.theme-icon{position:relative;width:44px;height:44px;min-width:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--brand);padding:0;cursor:pointer;flex-shrink:0;box-shadow:var(--shadow)}
+[data-theme="dark"] .theme-icon{color:var(--accent)}
+.theme-icon > i,.theme-icon > svg{position:absolute;top:50%;left:50%;width:20px;height:20px;transform:translate(-50%,-50%);transition:opacity .2s,transform .3s}
+.theme-icon .i-sun{opacity:0;transform:translate(-50%,-50%) rotate(-45deg)}
+.theme-icon .i-moon{opacity:1}
+.theme-icon[aria-checked="true"] .i-sun{opacity:1;transform:translate(-50%,-50%) rotate(0)}
+.theme-icon[aria-checked="true"] .i-moon{opacity:0;transform:translate(-50%,-50%) rotate(45deg)}
+.theme-icon:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Public header: wide screens */
+.public-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.public-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:flex-end}
+.hide-lg{display:inline-flex}
+@media (max-width:900px){ .hide-lg{display:none} }
+
+/* Phones */
+@media (max-width:680px){
+  .public-top{flex-wrap:nowrap;padding:.6rem .85rem;gap:.5rem}
+  .public-top .brand{flex:1 1 auto;min-width:0;gap:.5rem}
+  .public-top .brand-mark{width:32px;height:32px}
+  .public-top .brand-name{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .public-top .brand small{display:none}
+  .public-actions{flex-wrap:nowrap;gap:.5rem;width:auto;flex-shrink:0}
+  .public-actions .btn{min-height:44px;padding:.5rem .9rem;font-size:.88rem;white-space:nowrap}
+  .public-actions .hide-lg{display:none}
+  .public-actions .btn-sm{min-height:44px}
+  .notice-bar{font-size:.78rem;padding:.45rem .85rem}
+  .hero{padding:1.6rem 1.1rem 1.4rem}
+  .eyebrow{font-size:.66rem;padding:.28rem .65rem;margin-bottom:.85rem}
+  .hero h1{font-size:1.6rem;line-height:1.2;max-width:none;margin-bottom:.6rem}
+  .hero .lead{font-size:.95rem;margin-bottom:1.1rem}
+  .hero .actions .btn{min-height:48px}
+  .hero-panel{padding:.85rem 1rem;border-radius:14px}
+  .stats .inner{gap:.75rem 1rem;padding:1rem}
+  .stats b{font-size:1.2rem}
+  .stats span{font-size:.8rem}
+  .section-title{margin:2.2rem 0 1rem}
+  .section-title .eyebrow{font-size:.66rem}
+  .section-title h2{font-size:1.1rem}
+  .section-title p{font-size:.9rem}
+  .dept .ico{width:40px;height:40px}
+  h1,.page-head h1{font-size:1.3rem}
+  h2{font-size:1.05rem}
+  .card h2{font-size:1rem}
+}
+@media (max-width:360px){
+  .public-top .brand-name{font-size:.9rem}
+  .public-actions .btn{padding:.5rem .7rem;font-size:.84rem}
+  .hero h1{font-size:1.45rem}
+}

@@ -99,21 +99,22 @@ const currentTheme = () => { const s = localStorage.getItem(THEME_KEY); return s
 function paintTheme() {
   const t = currentTheme();
   document.documentElement.dataset.theme = t;
-  const s = document.getElementById('theme-switch');
-  if (s) {
+  document.querySelectorAll('[data-theme-switch]').forEach(s => {
     s.setAttribute('aria-checked', String(t === 'dark'));
-    s.querySelector('.sw-label').textContent = t === 'dark' ? 'Night' : 'Day';
-  }
+    const label = s.querySelector('.sw-label');
+    if (label) label.textContent = t === 'dark' ? 'Night' : 'Day';
+    s.setAttribute('aria-label', t === 'dark' ? 'Switch to day mode' : 'Switch to night mode');
+  });
 }
-window.themeToggle = () => `<button type="button" class="theme-switch" id="theme-switch" role="switch" aria-checked="false" aria-label="Night mode">
-  <span class="sw-track" aria-hidden="true">
-    <i data-lucide="sun" class="t-sun"></i><i data-lucide="moon" class="t-moon"></i>
-    <span class="sw-knob"><i data-lucide="sun" class="k-sun"></i><i data-lucide="moon" class="k-moon"></i></span>
-  </span>
-  <span class="sw-label">Day</span></button>`;
+// One switch for wide screens and one round icon button for phones; CSS shows the one that fits.
+window.themeToggle = () => `<button type="button" class="theme-switch" data-theme-switch role="switch" aria-checked="false" aria-label="Switch to night mode">
+  <span class="sw-track" aria-hidden="true"><i data-lucide="sun" class="t-sun"></i><i data-lucide="moon" class="t-moon"></i><span class="sw-knob"><i data-lucide="sun" class="k-sun"></i><i data-lucide="moon" class="k-moon"></i></span></span>
+  <span class="sw-label">Day</span></button>
+  <button type="button" class="theme-icon" data-theme-switch aria-checked="false" aria-label="Switch to night mode"><i data-lucide="moon" class="i-moon" aria-hidden="true"></i><i data-lucide="sun" class="i-sun" aria-hidden="true"></i></button>`;
 window.wireTheme = () => {
-  const s = document.getElementById('theme-switch');
-  if (s) s.onclick = () => { localStorage.setItem(THEME_KEY, currentTheme() === 'dark' ? 'light' : 'dark'); paintTheme(); };
+  document.querySelectorAll('[data-theme-switch]').forEach(s => {
+    s.onclick = () => { localStorage.setItem(THEME_KEY, currentTheme() === 'dark' ? 'light' : 'dark'); paintTheme(); };
+  });
   paintTheme();
 };
 onMedia(matchMedia('(prefers-color-scheme: dark)'), () => { if (!localStorage.getItem(THEME_KEY)) paintTheme(); });
@@ -247,7 +248,7 @@ window.shell = function (title, content) {
 };
 
 /* ---------- PUBLIC LAYOUT ---------- */
-window.publicLayout = function (content) {
+window.publicLayout = function (content, opts = {}) {
   $('#root').innerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="notice-bar"><div class="inner"><span>Secure staff portal for community outreach</span></div></div>
@@ -256,14 +257,14 @@ window.publicLayout = function (content) {
       <span class="brand-plate"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span>
       <div><span class="brand-name">Outlier Medical Consult</span><small>Outreach management</small></div>
     </a>
-    <nav aria-label="Site">
-      <a class="nav-link hide-sm" href="#about">About</a>
-      <a class="nav-link hide-sm" href="#departments">Departments</a>
-      <a class="nav-link hide-sm" href="#contact">Contact</a>
+    ${opts.minimal ? '' : `<nav class="public-actions" aria-label="Site">
+      <a class="nav-link hide-lg" href="#about">About</a>
+      <a class="nav-link hide-lg" href="#departments">Departments</a>
+      <a class="nav-link hide-lg" href="#contact">Contact</a>
       ${installHTML()}
       ${themeToggle()}
       <a class="btn btn-sm" href="#/login">Staff login</a>
-    </nav>
+    </nav>`}
   </header>
   <main id="main" tabindex="-1">${content}</main>`;
   wireTheme(); icons(); syncInstall(); revealOnScroll(); pwToggles();
@@ -368,7 +369,7 @@ window.login = function (note = '') {
       <p style="text-align:center;margin:1rem 0 0"><a href="#" id="fp">Forgot password?</a></p>
       <div id="lo" aria-live="polite">${note ? `<div class="alert err">${esc(note)}</div>` : ''}</div>
     </form>
-  </div></section>`);
+  </div></section>`, { minimal: true });
   $('#tg').onclick = () => {
     const i = $('#pw'); const show = i.type === 'password';
     i.type = show ? 'text' : 'password';

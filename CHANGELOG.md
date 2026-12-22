@@ -14,3 +14,8 @@
 - Phone layout: smaller heading and body sizes, hero and cards fit the screen width, buttons full width, 16px fields (no zoom on iPhone).
 - Show / hide on every password field (sign-in, change password, My account, and any new password field).
 - Day/Night switch in the header, the sidebar, and the footer; one size everywhere.
+
+## 1.0.2
+- Day/Night control: full switch on wide screens; one round icon button on phones. One control per view; none on the sign-in page.
+- Phone header: brand left, Staff login and theme button right, one row.
+- Smaller headings and spacing on phones; sign-in page shows the logo only.
