@@ -251,22 +251,20 @@ window.shell = function (title, content) {
 window.publicLayout = function (content, opts = {}) {
   $('#root').innerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="notice-bar"><div class="inner"><span>Secure staff portal for community outreach</span></div></div>
   <header class="public-top">
     <a href="#/" class="brand" aria-label="Outlier Medical Consult home">
       <span class="brand-plate"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span>
-      <div><span class="brand-name">Outlier Medical Consult</span><small>Outreach management</small></div>
+      <span class="brand-text"><span class="brand-name">Outlier Medical Consult</span><small>Outreach management</small></span>
     </a>
     ${opts.minimal ? '' : `
     <nav class="public-actions" aria-label="Site">
-      <a class="nav-link hide-lg" href="#about">About</a>
-      <a class="nav-link hide-lg" href="#departments">Departments</a>
-      <a class="nav-link hide-lg" href="#contact">Contact</a>
-      ${installHTML()}
-      ${themeToggle()}
-      <a class="btn btn-sm" href="#/login">Staff Login</a>
-    </nav>
-    <button type="button" class="icon-btn nav-toggle" id="nav-open" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>`}
+      <a class="nav-link desk" href="#about">About</a>
+      <a class="nav-link desk" href="#departments">Departments</a>
+      <span class="desk">${installHTML()}</span>
+      <span class="desk">${themeToggle()}</span>
+      <a class="btn btn-sm staff-btn" href="#/login">Staff Login</a>
+      <button type="button" class="icon-btn nav-toggle" id="nav-open" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+    </nav>`}
   </header>
   ${opts.minimal ? '' : `
   <div class="drawer-back" id="drawer-back" hidden></div>
@@ -278,8 +276,6 @@ window.publicLayout = function (content, opts = {}) {
     <nav class="drawer-links" aria-label="Mobile">
       <a href="#about">About</a>
       <a href="#departments">Departments</a>
-      <a href="#contact">Contact</a>
-      <a href="#/login" class="drawer-cta">Staff Login</a>
     </nav>
     <div class="drawer-foot">${themeToggle()}</div>
   </aside>`}
@@ -321,10 +317,7 @@ window.welcome = function () {
       <span class="eyebrow"><i data-lucide="heart-pulse" aria-hidden="true"></i> Community healthcare outreach</span>
       <h1 id="hero-title">Better Healthcare. Stronger Communities.</h1>
       <p class="lead">Promoting healthy communities through accessible, coordinated and compassionate healthcare.</p>
-      <div class="actions">
-        <a class="btn btn-accent" href="#/login">Staff Portal Login</a>
-        <a class="btn btn-outline" href="#departments">Explore Departments</a>
-      </div>
+      <div class="actions"><a class="btn btn-outline" href="#departments">Explore departments</a></div>
     </div>
     <aside class="hero-panel" aria-label="What the platform does">
       ${[
@@ -377,14 +370,6 @@ window.welcome = function () {
       <div class="trust-item"><i data-lucide="clipboard" aria-hidden="true"></i><div><h3>Activity audit trail</h3><p>Sensitive actions are recorded with who did them and when.</p></div></div>
       <div class="trust-item"><i data-lucide="database" aria-hidden="true"></i><div><h3>Encrypted backups</h3><p>Backups are encrypted before they are stored, and the newest copies are kept.</p></div></div>
     </div>
-
-    <section id="contact" class="section-title">
-      <div class="cta-card">
-        <h2>Coordinating Care. Improving Communities.</h2>
-        <p>Access the secure Outlier Medical Consult staff platform.</p>
-        <a class="btn btn-accent" href="#/login">Access Staff Portal</a>
-      </div>
-    </section>
   </div>
 
   <footer class="public-footer"><div class="wrap footer-grid">
@@ -394,11 +379,11 @@ window.welcome = function () {
       <p>Community healthcare outreach, coordinated through one secure digital platform.</p>
     </div>
     <nav class="f-col" aria-label="Explore"><h3>Explore</h3><a href="#about">About us</a><a href="#departments">Departments</a><a href="#how-title">How it works</a></nav>
-    <nav class="f-col" aria-label="Access"><h3>Access</h3><a href="#/login">Staff portal</a><a href="#/login">Forgot password</a><a href="#contact">Contact</a></nav>
+    <nav class="f-col" aria-label="Help"><h3>Help</h3><a href="#/login">Forgot password</a></nav>
   </div>
   <div class="wrap f-bottom">
     <p>Patient records and staff dashboards are never publicly accessible.</p>
-    <div class="foot-theme">${themeToggle()}</div>
+    <div class="foot-theme desk">${themeToggle()}</div>
     <p>&copy; ${new Date().getFullYear()} Outlier Medical Consult</p>
   </div></footer>`);
 };

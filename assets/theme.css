@@ -735,3 +735,48 @@ details.card > .perm-summary{margin:0}
   .hero h1{font-size:1.7rem}
   .stats span{font-size:.72rem}
 }
+
+/* =====================================================================
+   v23: clean header and one action per screen (research: 44 px targets,
+   essential actions visible rather than hidden in a menu, no clutter).
+   ===================================================================== */
+.hero::before{display:none}
+.public-top{min-height:68px;padding:.75rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface)}
+.public-top .brand{min-width:0;flex:1 1 auto;gap:.6rem}
+.public-top .brand-text{display:flex;flex-direction:column;min-width:0}
+.public-top .brand-name{font:700 1rem/1.2 var(--f-head);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.public-top .brand small{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.public-actions{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.public-actions .nav-link{min-height:44px;display:inline-flex;align-items:center;padding:0 .65rem;color:var(--text);font:600 .95rem var(--f-head);text-decoration:none;border-radius:10px}
+.public-actions .nav-link:hover{background:var(--brand-soft);color:var(--brand)}
+.staff-btn{min-height:44px;padding:0 1.1rem;font-size:.95rem;white-space:nowrap}
+.nav-toggle{display:none}
+
+@media (min-width:681px){
+  .desk{display:inline-flex}
+  .staff-btn{display:inline-flex}
+}
+@media (max-width:680px){
+  .desk{display:none!important}
+  .public-top{padding:.6rem .85rem;min-height:64px}
+  .public-top .brand-mark{width:34px;height:34px}
+  .public-top .brand-name{font-size:.95rem}
+  .public-top .brand small{display:none}
+  .public-actions{gap:.5rem}
+  .staff-btn{min-height:44px;padding:0 .95rem;font-size:.92rem}
+  .nav-toggle{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .hero{padding:1.5rem 1.1rem 1.25rem}
+  .hero h1{font-size:1.85rem;line-height:1.18;text-wrap:balance}
+  .hero .lead{font-size:1rem;margin-bottom:1.25rem}
+  .hero .actions .btn{width:100%;min-height:48px}
+  .stats .inner{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-theme{display:none}
+  .public-footer .footer-grid{grid-template-columns:1fr 1fr}
+}
+.hero h1{text-wrap:balance}
+.drawer .theme-switch{display:inline-flex!important}
+.drawer .theme-icon{display:none!important}
+@media (max-width:360px){
+  .public-top .brand-name{font-size:.88rem}
+  .staff-btn{padding:0 .75rem;font-size:.88rem}
+}

@@ -25,3 +25,10 @@
 - Public site rebuilt: announcement bar, mobile menu drawer (logo and round menu button only on phones), new headline and calls to action, three verified figures (8 departments, 12 staff roles, 1 Permanent Patient ID), departments, how it works, security and trust section listing only implemented features, closing call to action.
 - Corrected the staff role figure (12 staff roles plus 2 administrator roles) and removed an unverified "100% audited" claim.
 - Staff portal redesign (brief sections 5 to 12) is planned as a separate phase.
+
+## 1.1.1
+- Header: brand on the left; on phones, a visible Staff Login button and one round menu button. Desktop links, theme switch and Staff Login on wide screens.
+- Removed the announcement strip and the decorative bar under the header.
+- One action per screen: Staff Login appears once on the home page; the hero has one secondary action.
+- Removed the closing call-to-action section and the duplicate footer access links.
+- All tap targets are at least 44 px.
