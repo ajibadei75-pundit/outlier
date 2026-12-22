@@ -19,3 +19,9 @@
 - Day/Night control: full switch on wide screens; one round icon button on phones. One control per view; none on the sign-in page.
 - Phone header: brand left, Staff login and theme button right, one row.
 - Smaller headings and spacing on phones; sign-in page shows the logo only.
+
+## 1.1.0
+- Brand palette and typography from the brand brief: blue #075397, green #69B51B, Manrope headings, Inter text.
+- Public site rebuilt: announcement bar, mobile menu drawer (logo and round menu button only on phones), new headline and calls to action, three verified figures (8 departments, 12 staff roles, 1 Permanent Patient ID), departments, how it works, security and trust section listing only implemented features, closing call to action.
+- Corrected the staff role figure (12 staff roles plus 2 administrator roles) and removed an unverified "100% audited" claim.
+- Staff portal redesign (brief sections 5 to 12) is planned as a separate phase.

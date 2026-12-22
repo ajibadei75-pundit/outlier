@@ -257,52 +257,95 @@ window.publicLayout = function (content, opts = {}) {
       <span class="brand-plate"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span>
       <div><span class="brand-name">Outlier Medical Consult</span><small>Outreach management</small></div>
     </a>
-    ${opts.minimal ? '' : `<nav class="public-actions" aria-label="Site">
+    ${opts.minimal ? '' : `
+    <nav class="public-actions" aria-label="Site">
       <a class="nav-link hide-lg" href="#about">About</a>
       <a class="nav-link hide-lg" href="#departments">Departments</a>
       <a class="nav-link hide-lg" href="#contact">Contact</a>
       ${installHTML()}
       ${themeToggle()}
-      <a class="btn btn-sm" href="#/login">Staff login</a>
-    </nav>`}
+      <a class="btn btn-sm" href="#/login">Staff Login</a>
+    </nav>
+    <button type="button" class="icon-btn nav-toggle" id="nav-open" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>`}
   </header>
+  ${opts.minimal ? '' : `
+  <div class="drawer-back" id="drawer-back" hidden></div>
+  <aside class="drawer" id="mnav" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+    <div class="drawer-head">
+      <span class="brand"><span class="brand-plate"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span><span class="brand-name">Outlier Medical Consult</span></span>
+      <button type="button" class="icon-btn" id="nav-close" aria-label="Close menu"><i data-lucide="x" aria-hidden="true"></i></button>
+    </div>
+    <nav class="drawer-links" aria-label="Mobile">
+      <a href="#about">About</a>
+      <a href="#departments">Departments</a>
+      <a href="#contact">Contact</a>
+      <a href="#/login" class="drawer-cta">Staff Login</a>
+    </nav>
+    <div class="drawer-foot">${themeToggle()}</div>
+  </aside>`}
   <main id="main" tabindex="-1">${content}</main>`;
-  wireTheme(); icons(); syncInstall(); revealOnScroll(); pwToggles();
+  wireTheme(); icons(); syncInstall(); revealOnScroll(); pwToggles(); wireDrawer();
 };
+
+// Mobile menu: opens from the right, traps focus on its controls, closes with Escape or the overlay, and locks page scroll
+function wireDrawer() {
+  const open = $('#nav-open'), close = $('#nav-close'), d = $('#mnav'), back = $('#drawer-back');
+  if (!open || !d) return;
+  const show = v => {
+    d.hidden = !v; back.hidden = !v;
+    open.setAttribute('aria-expanded', String(v));
+    document.body.style.overflow = v ? 'hidden' : '';
+    (v ? close : open).focus();
+  };
+  open.onclick = () => show(true);
+  close.onclick = () => show(false);
+  back.onclick = () => show(false);
+  d.querySelectorAll('a').forEach(a => { a.onclick = () => show(false); });
+  if (!window.__drawerKeys) {
+    window.__drawerKeys = true;
+    document.addEventListener('keydown', e => {
+      const dr = document.getElementById('mnav');
+      if (!dr || dr.hidden) return;
+      if (e.key === 'Escape') { dr.hidden = true; document.getElementById('drawer-back').hidden = true; document.body.style.overflow = ''; document.getElementById('nav-open').focus(); }
+    });
+  }
+}
+
 
 /* ---------- WELCOME ---------- */
 window.welcome = function () {
+  const roleCount = Object.keys(ROLE_LABELS).filter(r => !ADMIN_ROLE_SET.includes(r)).length;
   publicLayout(`
-  <section class="hero ring-pattern dotted" aria-labelledby="hero-title"><div class="inner">
-    <div>
+  <section class="hero" aria-labelledby="hero-title"><div class="inner">
+    <div class="hero-copy">
       <span class="eyebrow"><i data-lucide="heart-pulse" aria-hidden="true"></i> Community healthcare outreach</span>
-      <h1 id="hero-title">Outlier Medical Consult Community Healthcare Outreach</h1>
+      <h1 id="hero-title">Better Healthcare. Stronger Communities.</h1>
       <p class="lead">Promoting healthy communities through accessible, coordinated and compassionate healthcare.</p>
       <div class="actions">
-        <a class="btn btn-accent pill-btn" href="#/login">Staff portal login</a>
+        <a class="btn btn-accent" href="#/login">Staff Portal Login</a>
+        <a class="btn btn-outline" href="#departments">Explore Departments</a>
       </div>
     </div>
     <aside class="hero-panel" aria-label="What the platform does">
       ${[
         ['users', '', 'One permanent Patient ID', 'Every patient keeps one record across all outreaches.'],
-        ['shield-check', 'g', 'Protected records', 'Role-based access, encrypted storage and a full audit trail.'],
+        ['shield-check', 'g', 'Protected records', 'Role-based access, secure storage and an audit trail.'],
         ['map-pin', '', 'Outreach campaigns', 'Every registration is linked to a campaign and community.'],
-      ].map(([ic, c, t, d]) => `<div class="row"><span class="ico ${c}"><i data-lucide="${ic}" aria-hidden="true"></i></span><div><b>${t}</b><p class="muted" style="margin:.25rem 0 0;font-size:.93rem">${d}</p></div></div>`).join('')}
+      ].map(([ic, c, t, d]) => `<div class="row"><span class="ico ${c}"><i data-lucide="${ic}" aria-hidden="true"></i></span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}
     </aside>
   </div></section>
 
   <section class="stats" aria-label="Platform at a glance"><div class="inner">
     <div><b>8</b><span>Clinical departments</span></div>
-    <div><b>13</b><span>Staff roles</span></div>
-    <div><b>1</b><span>Patient ID for life</span></div>
-    <div><b>100%</b><span>Actions audited</span></div>
+    <div><b>${roleCount}</b><span>Staff roles</span></div>
+    <div><b>1</b><span>Permanent Patient ID</span></div>
   </div></section>
 
   <div class="wrap">
     <section id="about" class="section-title">
       <span class="eyebrow">About us</span>
       <h2>Care that reaches the community</h2>
-      <p>Outlier Medical Consult is committed to improving access to essential medical services for every member of the community. Our outreaches bring registration, screening, consultation, pharmacy and follow-up care directly to the people who need it, with one unique and permanent record for every patient.</p>
+      <p>Outlier Medical Consult brings registration, screening, consultation, pharmacy and follow-up care to the people who need it. Each patient keeps one permanent record, so their care follows them from one outreach to the next.</p>
     </section>
 
     <section id="departments" class="section-title">
@@ -310,7 +353,7 @@ window.welcome = function () {
       <h2>Coordinated services at every outreach</h2>
       <p>Trained professionals work from connected records, so no one has to repeat their story.</p>
     </section>
-    <div class="grid">${ROLE_ICON_LIST.map(([n, ic], i) => `
+    <div class="grid">${ROLE_ICON_LIST.map(([n, ic]) => `
       <article class="dept"><div class="ico"><i data-lucide="${ic}" aria-hidden="true"></i></div>
         <h3>${n}</h3><p>${DEPT_BLURB[n] || ''}</p></article>`).join('')}</div>
 
@@ -324,33 +367,40 @@ window.welcome = function () {
       <div class="step"><h3>Dispense and follow up</h3><p>Pharmacy dispenses against the prescription. Follow-up dates and referrals are kept on record.</p></div>
     </div>
 
+    <section class="section-title" aria-labelledby="trust-title">
+      <span class="eyebrow">Security and trust</span>
+      <h2 id="trust-title">Built for confidential care</h2>
+    </section>
+    <div class="grid trust-grid">
+      <div class="trust-item"><i data-lucide="shield-check" aria-hidden="true"></i><div><h3>Role-based access</h3><p>Each staff member sees only the records and tools their role needs.</p></div></div>
+      <div class="trust-item"><i data-lucide="users" aria-hidden="true"></i><div><h3>One record per patient</h3><p>A permanent Patient ID connects every outreach, so records are never duplicated.</p></div></div>
+      <div class="trust-item"><i data-lucide="clipboard" aria-hidden="true"></i><div><h3>Activity audit trail</h3><p>Sensitive actions are recorded with who did them and when.</p></div></div>
+      <div class="trust-item"><i data-lucide="database" aria-hidden="true"></i><div><h3>Encrypted backups</h3><p>Backups are encrypted before they are stored, and the newest copies are kept.</p></div></div>
+    </div>
+
     <section id="contact" class="section-title">
-      <div class="contact-card">
-        <div>
-          <span class="eyebrow">Contact</span>
-          <h2>Reach your outreach coordinator</h2>
-          <p class="muted" style="margin:0">For outreach enquiries, speak with the coordinator for your community. Staff can sign in to the portal for internal requests.</p>
-        </div>
-        <div style="display:flex;justify-content:flex-end"><a class="btn" href="#/login">Staff portal login</a></div>
+      <div class="cta-card">
+        <h2>Coordinating Care. Improving Communities.</h2>
+        <p>Access the secure Outlier Medical Consult staff platform.</p>
+        <a class="btn btn-accent" href="#/login">Access Staff Portal</a>
       </div>
     </section>
   </div>
 
-  <footer class="public-footer">
-    <div class="wrap footer-grid">
-      <div class="f-brand">
-        <span class="brand-plate"><img src="assets/logo-mark.png" alt="" width="44" height="44"></span>
-        <b>Outlier Medical Consult</b>
-        <p>Community healthcare outreach, coordinated through one secure digital platform.</p>
-      </div>
-      <nav class="f-col" aria-label="Explore"><h3>Explore</h3><a href="#about">About us</a><a href="#departments">Departments</a><a href="#how">How it works</a></nav>
-      <nav class="f-col" aria-label="Support"><h3>Support</h3><a href="#/login">Staff portal</a><a href="#/login">Forgot password</a><a href="#contact">Contact</a></nav>
+  <footer class="public-footer"><div class="wrap footer-grid">
+    <div class="f-brand">
+      <span class="brand-plate"><img src="assets/logo-mark.png" alt="" width="44" height="44"></span>
+      <b>Outlier Medical Consult</b>
+      <p>Community healthcare outreach, coordinated through one secure digital platform.</p>
     </div>
-    <div class="wrap f-bottom">
-      <p>Patient records and staff dashboards are never publicly accessible.</p>
-      <div class="foot-theme">${themeToggle()}</div><p>&copy; ${new Date().getFullYear()} Outlier Medical Consult</p>
-    </div>
-  </footer>`);
+    <nav class="f-col" aria-label="Explore"><h3>Explore</h3><a href="#about">About us</a><a href="#departments">Departments</a><a href="#how-title">How it works</a></nav>
+    <nav class="f-col" aria-label="Access"><h3>Access</h3><a href="#/login">Staff portal</a><a href="#/login">Forgot password</a><a href="#contact">Contact</a></nav>
+  </div>
+  <div class="wrap f-bottom">
+    <p>Patient records and staff dashboards are never publicly accessible.</p>
+    <div class="foot-theme">${themeToggle()}</div>
+    <p>&copy; ${new Date().getFullYear()} Outlier Medical Consult</p>
+  </div></footer>`);
 };
 
 /* ---------- LOGIN (with Remember me and password reset) ---------- */

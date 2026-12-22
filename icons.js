@@ -44,6 +44,7 @@
     'eye': '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     'smile': '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
     'search-x': '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M9 9l4 4M13 9l-4 4"/>',
+    'x': '<path d="M18 6L6 18M6 6l12 12"/>',
     'circle': '<circle cx="12" cy="12" r="9"/>'
   };
   const wrap = inner => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
