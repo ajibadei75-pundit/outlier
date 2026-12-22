@@ -780,3 +780,55 @@ details.card > .perm-summary{margin:0}
   .public-top .brand-name{font-size:.88rem}
   .staff-btn{padding:0 .75rem;font-size:.88rem}
 }
+
+/* =====================================================================
+   v24: announcement strip and header rule restored; moderate sizes;
+   nothing overlaps on phones. Menu holds the page links.
+   ===================================================================== */
+.notice-bar{display:block;background:var(--accent);color:var(--on-accent);font:600 .85rem/1.4 var(--f-body);padding:.5rem 1rem;text-align:center}
+.notice-bar .inner{max-width:1180px;margin:0 auto}
+.notice-bar span{font-weight:600}
+.public-top{position:relative;overflow:hidden;gap:.75rem}
+.public-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--brand) 0 70%,var(--accent) 70% 100%)}
+.public-top .brand{overflow:hidden}
+.public-actions{flex-shrink:0}
+.hero::before{display:none}
+
+@media (max-width:680px){
+  .notice-bar{font-size:.78rem;padding:.42rem .75rem}
+  .public-top{padding:.6rem .85rem;min-height:62px}
+  .public-top .brand-mark{width:32px;height:32px}
+  .public-top .brand-name{font-size:.92rem}
+  .staff-btn{min-height:44px;padding:0 .9rem;font-size:.9rem}
+  .hero{padding:1.25rem 1rem 1rem}
+  .hero h1{font-size:1.55rem;line-height:1.2;margin:.25rem 0 .6rem}
+  .hero .lead{font-size:.95rem;line-height:1.55;margin-bottom:1rem}
+  .eyebrow{font-size:.66rem}
+  .hero .actions .btn{min-height:46px;font-size:.95rem}
+  .drawer{width:min(300px,84vw)}
+  .drawer-head{padding:.85rem 1rem}
+  .drawer-head .brand-name{font-size:.92rem}
+  .drawer-links{padding:.5rem .5rem}
+  .drawer-links a{min-height:46px;font-size:.95rem;padding:.5rem .8rem}
+  .drawer-foot{padding:.85rem 1rem}
+  .stats .inner{padding:.9rem .75rem}
+  .stats b{font-size:1.2rem}
+  .section-title{margin:2rem 0 .9rem}
+  .section-title h2{font-size:1.05rem;line-height:1.3}
+  .section-title p{font-size:.88rem}
+  .dept{padding:.9rem}
+  .dept h3{font-size:.95rem}
+  .dept p{font-size:.85rem}
+  .trust-item{padding:1rem}
+  .trust-item h3{font-size:.95rem}
+  .trust-item p{font-size:.86rem}
+  .steps .step{padding:1rem}
+  .step h3{font-size:.95rem}
+  .step p{font-size:.86rem}
+  .public-footer{padding:2rem 1rem 1rem}
+}
+@media (max-width:360px){
+  .public-top .brand-name{font-size:.86rem}
+  .staff-btn{padding:0 .7rem;font-size:.85rem}
+  .hero h1{font-size:1.45rem}
+}

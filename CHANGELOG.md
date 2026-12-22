@@ -32,3 +32,9 @@
 - One action per screen: Staff Login appears once on the home page; the hero has one secondary action.
 - Removed the closing call-to-action section and the duplicate footer access links.
 - All tap targets are at least 44 px.
+
+## 1.1.2
+- Announcement strip restored: "Secure Staff Portal for Community Outreach".
+- Brand colour bar under the header restored.
+- On phones, page links (About, Departments) appear only in the menu; the header shows the logo, Staff Login and the menu button, and nothing overlaps.
+- Moderate heading, body and menu sizes for phones.

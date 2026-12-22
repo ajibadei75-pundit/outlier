@@ -249,8 +249,16 @@ window.shell = function (title, content) {
 
 /* ---------- PUBLIC LAYOUT ---------- */
 window.publicLayout = function (content, opts = {}) {
+  // Decide the layout once from the screen width, so links can never sit on top of the logo on phones
+  const wide = window.matchMedia('(min-width: 681px)').matches;
+  const desk = wide && !opts.minimal ? `
+      <a class="nav-link" href="#about">About</a>
+      <a class="nav-link" href="#departments">Departments</a>
+      ${installHTML()}
+      ${themeToggle()}` : '';
   $('#root').innerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="notice-bar"><div class="inner"><span>Secure Staff Portal for Community Outreach</span></div></div>
   <header class="public-top">
     <a href="#/" class="brand" aria-label="Outlier Medical Consult home">
       <span class="brand-plate"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span>
@@ -258,10 +266,7 @@ window.publicLayout = function (content, opts = {}) {
     </a>
     ${opts.minimal ? '' : `
     <nav class="public-actions" aria-label="Site">
-      <a class="nav-link desk" href="#about">About</a>
-      <a class="nav-link desk" href="#departments">Departments</a>
-      <span class="desk">${installHTML()}</span>
-      <span class="desk">${themeToggle()}</span>
+      ${desk}
       <a class="btn btn-sm staff-btn" href="#/login">Staff Login</a>
       <button type="button" class="icon-btn nav-toggle" id="nav-open" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
     </nav>`}
