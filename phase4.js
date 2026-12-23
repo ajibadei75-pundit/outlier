@@ -183,6 +183,40 @@ function pwToggles() {
   });
 }
 
+
+/* ---------- FIRST SIGN-IN: set a new password (shown only when the account requires it) ---------- */
+window.changePw = function () {
+  publicLayout(`
+  <section class="auth-wrap"><div class="card auth-card">
+    <div class="brand-lg"><span class="brand-plate"><img src="assets/logo-mark.png" alt="" style="width:64px;height:64px;display:block"></span></div>
+    <h2>Set a new password</h2>
+    <p class="sub">For security, choose a new password before you continue. Use at least 10 characters.</p>
+    <form id="cpf" novalidate>
+      <div class="field"><label for="np1">New password</label>
+        <input id="np1" type="password" minlength="10" required autocomplete="new-password" aria-describedby="np-hint"><span id="np-hint" class="muted" style="font-size:.84rem">At least 10 characters.</span></div>
+      <div class="field"><label for="np2">Confirm new password</label>
+        <input id="np2" type="password" minlength="10" required autocomplete="new-password"></div>
+      <button class="btn btn-block" id="cpb" type="submit">Save and continue</button>
+      <div id="cpo" aria-live="polite"></div>
+    </form>
+  </div></section>`, { minimal: true });
+  $('#cpf').onsubmit = async e => {
+    e.preventDefault();
+    const a = $('#np1').value, b = $('#np2').value;
+    if (a.length < 10) return $('#cpo').innerHTML = `<div class="alert err">Use at least 10 characters.</div>`;
+    if (a !== b) return $('#cpo').innerHTML = `<div class="alert err">The two passwords do not match.</div>`;
+    $('#cpb').disabled = true;
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) { $('#cpb').disabled = false; return $('#cpo').innerHTML = `<div class="alert err">${esc(error.message)}</div>`; }
+    const { error: fe } = await sb.rpc('complete_password_change');
+    if (fe) { $('#cpb').disabled = false; return $('#cpo').innerHTML = `<div class="alert err">Your password was saved, but the sign-in could not be completed. Please try again.</div>`; }
+    me.must_change_password = false;
+    await audit('password_changed', me.email);
+    toast('Password saved');
+    go('#/dashboard');
+  };
+};
+
 /* ---------- ROLE ACCESS: one clear rule per page ---------- */
 ACCESS['/patient'] = ACCESS['/patient'].filter(r => r !== 'pharmacist');
 NAV.push({ href: '#/account', label: 'My account', icon: 'user', roles: null });

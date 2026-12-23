@@ -50,3 +50,8 @@
 - Staff see an install banner after sign-in whenever the app is not installed. Its Install button uses the browser prompt when available; otherwise it shows the steps for that browser (Android, iPhone or desktop).
 - Install banner can be hidden; the choice is remembered on the device.
 - Removed a duplicate install function left from an earlier version.
+
+## 1.1.5
+- Fixed: the "set a new password" screen appeared at every sign-in. The rule that clears the flag caused a recursion error, so the flag never cleared. It now clears through a single database function (migration omc_012_password_change_fix), so the screen appears only until the password is changed.
+- New first sign-in screen: centred card, clear requirements, show/hide on both fields, and a clear message if saving fails.
+- Removed the old, unused password function.

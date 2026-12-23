@@ -162,27 +162,6 @@ function denied() {
 /* ---------- LOGIN ---------- */
 
 /* ---------- FIRST LOGIN PASSWORD ---------- */
-function changePw() {
-  shell('Set new password', `
-  <div class="card" style="max-width:480px;margin:2rem auto">
-    <h2>Set your new password</h2>
-    <p class="muted">For security, you must change your temporary password before continuing. Use at least 10 characters.</p>
-    <form id="pf">
-      <div class="field"><label for="np">New password</label><input id="np" type="password" minlength="10" required autocomplete="new-password"></div>
-      <div class="field"><label for="cp">Confirm password</label><input id="cp" type="password" minlength="10" required autocomplete="new-password"></div>
-      <button class="btn btn-block">Save and continue</button><div id="out"></div>
-    </form></div>`);
-  $('#pf').onsubmit = async e => {
-    e.preventDefault();
-    if ($('#np').value !== $('#cp').value) return $('#out').innerHTML = `<div class="alert err">Passwords do not match.</div>`;
-    const { error } = await sb.auth.updateUser({ password: $('#np').value });
-    if (error) return $('#out').innerHTML = `<div class="alert err">${esc(error.message)}</div>`;
-    await sb.from('profiles').update({ must_change_password: false }).eq('id', me.id);
-    me.must_change_password = false;
-    await audit('password_changed', me.email);
-    go('#/dashboard');
-  };
-}
 
 /* ---------- DASHBOARD ---------- */
 
