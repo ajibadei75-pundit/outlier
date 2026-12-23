@@ -39,29 +39,51 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSS
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; syncInstall(); });
 window.addEventListener('appinstalled', () => { deferredInstall = null; syncInstall(); toast('Outlier Medical Consult is installed.'); });
 function installHTML() {
-  return `<button class="btn btn-accent btn-sm" id="install-btn" type="button" hidden><i data-lucide="download" aria-hidden="true"></i><span>Install app</span></button>`;
+  return `<button class="btn btn-accent btn-sm install-go" type="button" hidden><i data-lucide="download" aria-hidden="true"></i><span>Install app</span></button>`;
+}
+function installBannerHTML() {
+  if (isStandalone() || localStorage.getItem('mu-install-dismissed') === '1') return '';
+  return `<section class="install-banner" aria-label="Install the app">
+    <div class="ib-text"><b>Install Outlier Medical Consult</b><span>Open it from your home screen, like an app.</span></div>
+    <div class="ib-actions"><button class="btn btn-accent btn-sm install-go" type="button">Install</button>
+    <button class="icon-btn ib-close" type="button" aria-label="Hide this message"><i data-lucide="x" aria-hidden="true"></i></button></div>
+  </section>`;
 }
 function syncInstall() {
-  const b = document.getElementById('install-btn');
-  if (!b) return;
-  b.hidden = isStandalone() || !(deferredInstall || isIOS());
-  b.onclick = async () => {
-    if (deferredInstall) {
-      deferredInstall.prompt();
-      const choice = await deferredInstall.userChoice;
-      deferredInstall = null;
-      if (choice.outcome === 'accepted') toast('Installing…');
-      syncInstall();
-    } else {
-      $('#root').insertAdjacentHTML('beforeend', `<div class="modal-back" id="ios-help" role="dialog" aria-modal="true" aria-labelledby="ios-t">
-        <div class="modal card"><h2 id="ios-t">Install on iPhone or iPad</h2>
-        <ol><li>Tap the <b>Share</b> button in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
-        <button class="btn btn-block" id="ios-close">Got it</button></div></div>`);
-      document.getElementById('ios-close').onclick = () => document.getElementById('ios-help').remove();
-      document.getElementById('ios-close').focus();
-    }
-  };
+  const show = !isStandalone();
+  document.querySelectorAll('.install-go').forEach(b => { b.hidden = !show; b.onclick = runInstall; });
+  document.querySelectorAll('.ib-close').forEach(b => { b.onclick = () => { localStorage.setItem('mu-install-dismissed', '1'); const el = b.closest('.install-banner'); if (el) el.remove(); }; });
   icons();
+}
+function runInstall() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(choice => {
+      deferredInstall = null;
+      if (choice.outcome === 'accepted') toast('Installing the app…');
+      syncInstall();
+    });
+    return;
+  }
+  showInstallHelp();
+}
+function showInstallHelp() {
+  const old = document.getElementById('install-help'); if (old) old.remove();
+  const steps = isIOS()
+    ? ['Tap the Share button in Safari.', 'Choose Add to Home Screen.', 'Tap Add.']
+    : ['Open the browser menu (the three dots).', 'Choose Install app or Add to Home screen.', 'Confirm Install.'];
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-back'; wrap.id = 'install-help';
+  wrap.innerHTML = `<div class="modal card" role="dialog" aria-modal="true" aria-labelledby="ih-t">
+    <h2 id="ih-t">Install Outlier Medical Consult</h2>
+    <ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <button class="btn btn-block" id="ih-ok" type="button">Got it</button></div>`;
+  document.body.appendChild(wrap);
+  const close = () => { document.removeEventListener('keydown', onKey); wrap.remove(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  wrap.querySelector('#ih-ok').onclick = close;
+  wrap.querySelector('#ih-ok').focus();
 }
 
 
@@ -236,7 +258,7 @@ window.shell = function (title, content) {
         <a class="icon-btn" href="#/notifications" aria-label="Notifications"><i data-lucide="bell"></i><span class="dot" id="bell"></span></a>
         <button class="btn btn-outline btn-sm" id="logout"><i data-lucide="log-out" aria-hidden="true"></i><span class="hide-sm">Sign out</span></button>
       </header>
-      <main class="content" id="main" tabindex="-1">${content}</main>
+      <main class="content" id="main" tabindex="-1">${installBannerHTML()}${content}</main>
     </div>
   </div>
   <div class="toasts" id="toasts" aria-live="polite"></div>`;
@@ -391,7 +413,6 @@ window.welcome = function () {
   </div>
   <div class="wrap f-bottom">
     <p>Patient records and staff dashboards are never publicly accessible.</p>
-    <div class="foot-theme desk">${themeToggle()}</div>
     <p>&copy; ${new Date().getFullYear()} Outlier Medical Consult</p>
   </div></footer>`);
 };

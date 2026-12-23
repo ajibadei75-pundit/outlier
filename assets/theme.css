@@ -859,3 +859,32 @@ details.card > .perm-summary{margin:0}
   .public-top{gap:8px}
   .public-actions{gap:8px}
 }
+
+/* =====================================================================
+   v26: fixed phone header grid (brand | actions), install banner for staff.
+   ===================================================================== */
+.public-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.public-top .brand{grid-column:1;min-width:0;max-width:none;flex:none}
+.public-top .brand-text{min-width:0}
+.public-actions{grid-column:2;display:flex;align-items:center;justify-content:flex-end;gap:10px;position:static}
+.public-actions .theme-icon{position:relative;top:auto;left:auto;margin:0}
+.theme-icon{position:relative}
+.public-actions .install-go[hidden],.install-go[hidden]{display:none}
+@media (max-width:680px){
+  .public-actions .theme-switch{display:none}
+  .public-actions .theme-icon{display:inline-grid;place-items:center}
+  .nav-toggle{width:44px;height:44px;min-width:44px}
+  .public-top .brand-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+}
+
+.install-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;margin:0 0 18px}
+.ib-text{display:flex;flex-direction:column;min-width:0;flex:1 1 200px}
+.ib-text b{font:700 .95rem/1.3 var(--f-head);color:var(--text)}
+.ib-text span{font-size:.88rem;color:var(--muted)}
+.ib-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.install-go{min-height:44px;padding:0 1rem}
+.ib-close{width:44px;height:44px;min-width:44px}
+@media (max-width:480px){
+  .install-banner{padding:10px 12px}
+  .ib-actions{width:100%;justify-content:space-between}
+}

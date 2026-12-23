@@ -43,3 +43,10 @@
 - Phones: top bar shows brand, Day/Night button, and menu button with clear spacing. Nothing overlaps.
 - Staff Login moved into the menu (full-width button under About and Departments).
 - Wide screens unchanged: links, Day/Night switch and Staff Login in the top bar.
+
+## 1.1.4
+- Phone header uses a fixed two-column layout: brand on the left, Day/Night button and menu button on the right. The theme button no longer overlaps the logo.
+- Day/Night control removed from the footer.
+- Staff see an install banner after sign-in whenever the app is not installed. Its Install button uses the browser prompt when available; otherwise it shows the steps for that browser (Android, iPhone or desktop).
+- Install banner can be hidden; the choice is remembered on the device.
+- Removed a duplicate install function left from an earlier version.
