@@ -39,11 +39,12 @@ Deno.serve(async (req) => {
   const caller = createClient(url, anon, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
   const admin = createClient(url, service);
 
-  const { data: { user } } = await caller.auth.getUser();
-  if (!user) return json({ error: 'Please sign in again.' }, 401);
+  const { data: { user }, error: authErr } = await caller.auth.getUser();
+  if (!user) return json({ error: 'Session check failed: ' + (authErr?.message ?? 'no user') + '. Sign out and sign in again.' }, 401);
 
-  const { data: me } = await admin.from('profiles').select('id,role,status,email').eq('id', user.id).maybeSingle();
-  if (!me) return json({ error: 'Your sign-in is not linked to a staff profile. Sign out and sign in again.' }, 403);
+  const { data: me, error: meErr } = await admin.from('profiles').select('id,role,status,email').eq('id', user.id).maybeSingle();
+  if (meErr) return json({ error: 'Account check failed: ' + meErr.message }, 500);
+  if (!me) return json({ error: `No staff profile found for ${user.email ?? 'this sign-in'}. Ask the super administrator to check the account.` }, 403);
   if (me.status !== 'active') return json({ error: 'Your account is not active. Contact the super administrator.' }, 403);
   if (!ADMIN_ROLES.includes(me.role)) return json({ error: `Your role (${me.role}) cannot manage staff accounts.` }, 403);
   const isSuper = me.role === 'super_admin';

@@ -952,3 +952,25 @@ details.card > .perm-summary{margin:0}
 /* Keep the brand bar under the header consistent in both themes */
 .public-top::after{height:3px}
 [data-theme="dark"] .public-top{background:var(--surface);border-bottom-color:var(--border)}
+
+/* =====================================================================
+   v30: readable phone lists, consistent form fields, nothing wraps badly.
+   ===================================================================== */
+/* Phone tables become cards: label on the left, value on the right, aligned in two columns */
+@media (max-width:680px){
+  table.responsive td{display:grid;grid-template-columns:104px minmax(0,1fr);gap:.75rem;align-items:center;text-align:left;padding:.55rem .85rem}
+  table.responsive td::before{font-size:.7rem;letter-spacing:.04em}
+  table.responsive td > *{min-width:0}
+  table.responsive td[data-label="Actions"]{grid-template-columns:1fr}
+  table.responsive td[data-label="Actions"]::before{display:none}
+  table.responsive td[data-label="Actions"] .row-actions{justify-content:flex-start}
+  table.responsive td[data-label="Actions"] .btn{flex:1 1 auto}
+  table.responsive td[data-label="Name"]{grid-template-columns:1fr}
+  table.responsive td[data-label="Name"]::before{display:none}
+  table.responsive td[data-label="Name"] b{font-size:1rem}
+}
+/* Browser autofill keeps the field colour of the theme */
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,
+select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--surface) inset!important;-webkit-text-fill-color:var(--text)!important;caret-color:var(--text)}
+/* Header install button stays on one line */
+.topbar .install-go,.public-actions .install-go{white-space:nowrap}

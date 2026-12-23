@@ -67,3 +67,9 @@
 - Desktop header: all controls share one height (44 px) and corner radius.
 - Staff Login is the single primary action in brand blue; Install app is a secondary outline button.
 - Day/Night switch uses the brand blue knob in both modes (no off-palette colour).
+
+## 1.1.8
+- Staff function (version 6) returns the exact cause when an account check fails.
+- Phone lists read as labelled cards with aligned labels and values.
+- Browser autofill keeps the theme colours; install button stays on one line.
+- Added IMPROVEMENTS.md: research-based plan for functions, reporting, interface, speed and compliance.
