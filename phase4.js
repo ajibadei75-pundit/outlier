@@ -39,13 +39,13 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSS
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; syncInstall(); });
 window.addEventListener('appinstalled', () => { deferredInstall = null; syncInstall(); toast('Outlier Medical Consult is installed.'); });
 function installHTML() {
-  return `<button class="btn btn-accent btn-sm install-go" type="button" hidden><i data-lucide="download" aria-hidden="true"></i><span>Install app</span></button>`;
+  return `<button class="btn btn-outline btn-sm install-go" type="button" hidden><i data-lucide="download" aria-hidden="true"></i><span>Install app</span></button>`;
 }
 function installBannerHTML() {
   if (isStandalone() || localStorage.getItem('mu-install-dismissed') === '1') return '';
   return `<section class="install-banner" aria-label="Install the app">
     <div class="ib-text"><b>Install Outlier Medical Consult</b><span>Open it from your home screen, like an app.</span></div>
-    <div class="ib-actions"><button class="btn btn-accent btn-sm install-go" type="button">Install</button>
+    <div class="ib-actions"><button class="btn btn-sm install-go" type="button">Install</button>
     <button class="icon-btn ib-close" type="button" aria-label="Hide this message"><i data-lucide="x" aria-hidden="true"></i></button></div>
   </section>`;
 }
@@ -607,7 +607,7 @@ window.staff = async function () {
       <div class="field"><label for="se">Work email *</label><input id="se" type="email" required autocomplete="off" placeholder="name@organisation.org"></div>
       <div class="field"><label for="sr">Role *</label><select id="sr" required>${roleOptions('', isSuper)}</select></div>
       <div class="field"><label for="sd">Department</label><input id="sd" maxlength="80" placeholder="e.g. Outreach A"></div>
-      <div class="field full row-actions"><button class="btn" id="scb" type="submit">Create account</button><button class="btn btn-outline" id="sc-cancel" type="button">Close</button></div>
+      <div class="form-actions full"><button class="btn" id="scb" type="submit">Create account</button><button class="btn btn-outline" id="sc-cancel" type="button">Close</button></div>
     </form>
     <div id="sout" aria-live="polite"></div>
   </section>
@@ -715,6 +715,7 @@ window.staff = async function () {
 
   $('#sf').onsubmit = async e => {
     e.preventDefault();
+    if ($('#sr').value === 'super_admin' && !confirm('Create a SUPER ADMINISTRATOR? They will have full control, including managing other administrators and super administrators.')) return;
     const btn = $('#scb'); btn.disabled = true;
     try {
       const d = await callStaff({ action: 'create', full_name: $('#sn').value.trim(), email: $('#se').value.trim(),

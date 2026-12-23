@@ -55,3 +55,15 @@
 - Fixed: the "set a new password" screen appeared at every sign-in. The rule that clears the flag caused a recursion error, so the flag never cleared. It now clears through a single database function (migration omc_012_password_change_fix), so the screen appears only until the password is changed.
 - New first sign-in screen: centred card, clear requirements, show/hide on both fields, and a clear message if saving fails.
 - Removed the old, unused password function.
+
+## 1.1.6
+- Staff function (version 5) explains exactly why an action is refused: not linked to a profile, account not active, or role without staff permission.
+- Multiple super administrators: any super administrator can create or promote another; the system keeps at least one active.
+- Creating a super administrator asks for confirmation.
+- Staff form buttons are one left-aligned row; phone top bar shows install as an icon.
+- Sign-in page spacing tidied.
+
+## 1.1.7
+- Desktop header: all controls share one height (44 px) and corner radius.
+- Staff Login is the single primary action in brand blue; Install app is a secondary outline button.
+- Day/Night switch uses the brand blue knob in both modes (no off-palette colour).

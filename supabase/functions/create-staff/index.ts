@@ -43,9 +43,9 @@ Deno.serve(async (req) => {
   if (!user) return json({ error: 'Please sign in again.' }, 401);
 
   const { data: me } = await admin.from('profiles').select('id,role,status,email').eq('id', user.id).maybeSingle();
-  if (!me || me.status !== 'active' || !ADMIN_ROLES.includes(me.role)) {
-    return json({ error: 'Only administrators can manage staff accounts.' }, 403);
-  }
+  if (!me) return json({ error: 'Your sign-in is not linked to a staff profile. Sign out and sign in again.' }, 403);
+  if (me.status !== 'active') return json({ error: 'Your account is not active. Contact the super administrator.' }, 403);
+  if (!ADMIN_ROLES.includes(me.role)) return json({ error: `Your role (${me.role}) cannot manage staff accounts.` }, 403);
   const isSuper = me.role === 'super_admin';
 
   const body = await req.json().catch(() => null);

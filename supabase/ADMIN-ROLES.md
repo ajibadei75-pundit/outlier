@@ -30,3 +30,8 @@ Clinical records are kept from both administrator roles on purpose: the clinical
 
 ## How to add an administrator
 Only the super administrator can do this. Open **Staff accounts**, create the account with the role **Administrator**, and give the temporary password privately. The new administrator changes it at first sign-in.
+
+## Multiple super administrators
+- Any active super administrator can create another super administrator, or change a staff or administrator account to super administrator. The screen asks for confirmation first.
+- Any super administrator can suspend, revoke or restore another super administrator. Nobody can change their own role or status from the staff screen.
+- The database always keeps at least one active super administrator. The last one cannot be removed, suspended or revoked.

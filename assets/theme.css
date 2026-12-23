@@ -888,3 +888,67 @@ details.card > .perm-summary{margin:0}
   .install-banner{padding:10px 12px}
   .ib-actions{width:100%;justify-content:space-between}
 }
+
+/* =====================================================================
+   v27: structured staff area and balanced sign-in
+   ===================================================================== */
+/* Form actions sit in one row, left-aligned, and wrap cleanly on phones */
+.form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-start;margin-top:4px}
+.form-actions .btn{min-width:160px}
+
+/* Top bar: install is an icon on phones so the title keeps its space */
+.topbar .install-go{min-height:44px}
+@media (max-width:680px){
+  .topbar .install-go{width:44px;min-width:44px;padding:0;justify-content:center}
+  .topbar .install-go span{display:none}
+  .topbar .crumb{max-width:42vw}
+  .form-actions .btn{flex:1 1 140px;min-width:0}
+}
+
+/* Sign-in: one centred column with even spacing */
+.auth-wrap{padding:2rem 1rem}
+.auth-card{padding:2rem 1.75rem}
+.auth-card .brand-lg{margin-bottom:.75rem}
+.auth-card h2{margin-bottom:.25rem}
+.auth-card .sub{margin-bottom:1.5rem}
+.auth-card .field{margin-bottom:1rem}
+.auth-card .btn-block{margin-top:.25rem}
+@media (max-width:680px){
+  .auth-card{padding:1.5rem 1.15rem}
+}
+
+/* Section rhythm inside the staff area */
+.content > .card + .card,.content > .section + .section{margin-top:1.25rem}
+.card-head h2 .muted{margin-left:.35rem}
+
+/* =====================================================================
+   v29: one control system for the header. Same height, same radius,
+   brand colours only. One primary action (Staff Login); install is secondary.
+   ===================================================================== */
+:root{--ctl-h:44px;--ctl-r:10px;--ctl-gap:12px}
+.public-top{padding:0 clamp(16px,3vw,32px);min-height:68px;gap:var(--ctl-gap)}
+.public-actions{gap:var(--ctl-gap);height:var(--ctl-h)}
+.public-actions > *{height:var(--ctl-h)}
+.public-actions .btn,.public-actions .install-go,.public-actions .staff-btn{height:var(--ctl-h);min-height:var(--ctl-h);border-radius:var(--ctl-r);padding:0 1.15rem;font-size:.95rem;line-height:1;white-space:nowrap}
+.public-actions .nav-link{height:var(--ctl-h);border-radius:var(--ctl-r)}
+
+/* Day/Night switch: same height as the buttons; knob uses the brand blue in both modes */
+.theme-switch{height:var(--ctl-h);min-height:var(--ctl-h);padding:0}
+.sw-track{height:32px;width:62px;margin:0}
+.sw-knob{background:var(--brand)}
+.theme-switch[aria-checked="true"] .sw-knob{background:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.theme-switch[aria-checked="false"] .sw-knob{background:var(--brand)}
+.theme-switch[aria-checked="true"] .sw-track{background:var(--surface-2);border-color:var(--control)}
+
+/* Staff Login: primary, brand blue, never cyan */
+.staff-btn{background:var(--brand);color:#fff;border:0}
+.staff-btn:hover{background:var(--brand-hover);color:#fff}
+
+/* Install (secondary) in the header */
+.public-actions .btn-outline{background:transparent;color:var(--text);border:1px solid var(--control)}
+[data-theme="dark"] .public-actions .btn-outline{color:#EAF2FB;border-color:#5F86B0}
+[data-theme="dark"] .public-actions .btn-outline:hover{background:var(--brand-soft)}
+
+/* Keep the brand bar under the header consistent in both themes */
+.public-top::after{height:3px}
+[data-theme="dark"] .public-top{background:var(--surface);border-bottom-color:var(--border)}
