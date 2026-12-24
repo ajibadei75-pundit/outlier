@@ -655,6 +655,7 @@ window.staff = async function () {
     if (!locked) {
       acts.push(`<button class="btn btn-sm" data-act="save" data-id="${p.id}" type="button">Save</button>`);
       acts.push(`<button class="btn btn-outline btn-sm" data-act="reset" data-id="${p.id}" data-email="${esc(p.email)}" type="button">Reset password</button>`);
+      if (isSuper) acts.push(`<button class="btn btn-danger btn-sm" data-act="delete" data-id="${p.id}" data-email="${esc(p.email)}" data-name="${nm}" type="button">Delete</button>`);
       if (s === 'active') {
         acts.push(`<button class="btn btn-outline btn-sm" data-act="suspend" data-id="${p.id}" data-name="${nm}" type="button">Suspend</button>`);
         acts.push(`<button class="btn btn-danger btn-sm" data-act="revoke" data-id="${p.id}" data-name="${nm}" type="button">Revoke</button>`);
@@ -752,6 +753,14 @@ window.staff = async function () {
         if (!reason) return;
         await callStaff({ action: act, user_id: id, reason });
         toast(revoke ? 'Account revoked' : 'Account suspended');
+        return staff();
+      }
+      if (act === 'delete') {
+        const typed = prompt(`Permanently delete ${b.dataset.name}?\nThis is only possible when the account has no recorded work. Type the email address to confirm:\n${b.dataset.email}`);
+        if (typed === null) return;
+        if (typed.trim().toLowerCase() !== b.dataset.email.toLowerCase()) return toast('The email did not match. Nothing was deleted.', 'err');
+        await callStaff({ action: 'delete', user_id: id });
+        toast('Account deleted');
         return staff();
       }
       if (act === 'reactivate') {
@@ -951,6 +960,130 @@ window.notifications = async function () {
   updateBell();
 };
 window.MU_PAGES['/notifications'] = notifications;
+
+
+/* ---------- OUTREACH: several campaigns, full details, saved and editable ---------- */
+const OUTREACH_STATUS = { planned: ['info', 'Planned'], active: ['ok', 'Active'], completed: ['warn', 'Completed'] };
+window.outreachPage = async function () {
+  const canEdit = isAdminRole(me.role) || me.role === 'outreach_coordinator';
+  const [{ data: camps, error }, { data: pts }, { data: staffList }] = await Promise.all([
+    sb.from('outreach_campaigns').select('*').order('starts_on', { ascending: false, nullsFirst: false }),
+    sb.from('patients').select('outreach_id'),
+    sb.from('profiles').select('id,full_name,role,status').in('role', ['outreach_coordinator', 'admin', 'super_admin']),
+  ]);
+  const list = camps || [];
+  const counts = {};
+  (pts || []).forEach(x => { if (x.outreach_id) counts[x.outreach_id] = (counts[x.outreach_id] || 0) + 1; });
+  const today = new Date().toISOString().slice(0, 10);
+  const stateOf = c => c.status || 'planned';
+  const tally = s => list.filter(c => stateOf(c) === s).length;
+  const coordOptions = sel => `<option value="">Not assigned</option>` + (staffList || [])
+    .filter(s => (s.status || 'active') === 'active')
+    .map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.full_name)}</option>`).join('');
+  const dt = d => d ? fmtD(d) : '-';
+
+  const row = c => {
+    const [tone, label] = OUTREACH_STATUS[stateOf(c)] || OUTREACH_STATUS.planned;
+    const period = c.starts_on ? `${dt(c.starts_on)}${c.ends_on ? ' to ' + dt(c.ends_on) : ''}` : '-';
+    const coord = (staffList || []).find(s => s.id === c.coordinator_id);
+    return `<tr>
+      <td data-label="Campaign"><b>${esc(c.name)}</b><br><span class="muted num" style="font-size:.84rem">${esc(c.code)}</span></td>
+      <td data-label="Place">${esc(c.community || '-')}${c.location ? '<br><span class="muted" style="font-size:.86rem">' + esc(c.location) + '</span>' : ''}</td>
+      <td data-label="Dates">${period}</td>
+      <td data-label="Coordinator">${coord ? esc(coord.full_name) : '<span class="muted">Not assigned</span>'}</td>
+      <td data-label="Patients" class="num">${counts[c.id] || 0}</td>
+      <td data-label="Status">${badge(label, tone)}</td>
+      <td data-label="Actions">${canEdit ? `<div class="row-actions"><button class="btn btn-outline btn-sm edit-camp" data-id="${c.id}" type="button">Edit details</button></div>` : ''}</td>
+    </tr>`;
+  };
+
+  shell('Outreach', `
+  <div class="page-head">
+    <div><h1>Outreach campaigns</h1><p>Each outreach has its own dates, place, coordinator and records. Registrations are linked to one campaign.</p></div>
+    ${canEdit ? `<button class="btn" id="oc-new" type="button" aria-expanded="false" aria-controls="oc-panel"><i data-lucide="plus" aria-hidden="true"></i> New outreach</button>` : ''}
+  </div>
+  <div class="grid stat-row">
+    ${kpi('map-pin', list.length, 'All outreaches')}
+    ${kpi('check-circle', tally('active'), 'Active')}
+    ${kpi('clock', tally('planned'), 'Planned')}
+    ${kpi('clipboard', tally('completed'), 'Completed')}
+  </div>
+  ${error ? `<div class="alert err">${esc(error.message)}</div>` : ''}
+
+  ${canEdit ? `<section id="oc-panel" class="card section" hidden aria-labelledby="oc-title">
+    <div class="card-head"><h2 id="oc-title">New outreach</h2></div>
+    <form id="ocf" class="form-grid" novalidate>
+      <input type="hidden" id="oc-id">
+      <div class="field"><label for="oc-name">Outreach name *</label><input id="oc-name" required maxlength="120" placeholder="e.g. Ibadan North community outreach"></div>
+      <div class="field"><label for="oc-code">Code *</label><input id="oc-code" required maxlength="24" placeholder="e.g. IBN-2027-01" style="text-transform:uppercase"></div>
+      <div class="field"><label for="oc-comm">Community</label><input id="oc-comm" maxlength="120"></div>
+      <div class="field"><label for="oc-loc">Venue or location</label><input id="oc-loc" maxlength="160"></div>
+      <div class="field"><label for="oc-start">Start date *</label><input id="oc-start" type="date" required></div>
+      <div class="field"><label for="oc-end">End date</label><input id="oc-end" type="date"></div>
+      <div class="field"><label for="oc-status">Status</label><select id="oc-status"><option value="planned">Planned</option><option value="active">Active</option><option value="completed">Completed</option></select></div>
+      <div class="field"><label for="oc-coord">Coordinator</label><select id="oc-coord">${coordOptions('')}</select></div>
+      <div class="field full"><label for="oc-notes">Notes</label><textarea id="oc-notes" maxlength="2000" placeholder="Services offered, partners, logistics. Do not enter patient names."></textarea></div>
+      <div class="form-actions full"><button class="btn" id="oc-save" type="submit">Create outreach</button><button class="btn btn-outline" id="oc-cancel" type="button">Close</button></div>
+      <div id="oc-out" class="full" aria-live="polite"></div>
+    </form>
+  </section>` : ''}
+
+  <section class="card section" aria-labelledby="oc-list">
+    <div class="card-head"><h2 id="oc-list">All outreaches <span class="muted" style="font-weight:600;font-size:.95rem">${list.length}</span></h2></div>
+    ${list.length ? `<div class="table-wrap"><table class="responsive">
+      <thead><tr><th scope="col">Outreach</th><th scope="col">Place</th><th scope="col">Dates</th><th scope="col">Coordinator</th><th scope="col">Patients</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>${list.map(row).join('')}</tbody></table></div>`
+      : empty('map-pin', canEdit ? 'No outreaches yet. Create the first one.' : 'No outreaches have been created yet.')}
+  </section>`);
+
+  const panel = $('#oc-panel'), newBtn = $('#oc-new');
+  const open = (show, focus = true) => { if (!panel) return; panel.hidden = !show; if (newBtn) newBtn.setAttribute('aria-expanded', String(show)); if (show && focus) $('#oc-name').focus(); };
+  if (newBtn) newBtn.onclick = () => { resetForm(); open(panel.hidden); };
+  if ($('#oc-cancel')) $('#oc-cancel').onclick = () => open(false);
+
+  function resetForm() {
+    $('#ocf').reset(); $('#oc-id').value = ''; $('#oc-save').textContent = 'Create outreach'; $('#oc-out').innerHTML = '';
+    $('#oc-title').textContent = 'New outreach';
+  }
+  function fill(c) {
+    $('#oc-id').value = c.id; $('#oc-name').value = c.name || ''; $('#oc-code').value = c.code || '';
+    $('#oc-comm').value = c.community || ''; $('#oc-loc').value = c.location || '';
+    $('#oc-start').value = c.starts_on || ''; $('#oc-end').value = c.ends_on || '';
+    $('#oc-status').value = stateOf(c); $('#oc-coord').value = c.coordinator_id || '';
+    $('#oc-notes').value = c.notes || '';
+    $('#oc-save').textContent = 'Save changes'; $('#oc-title').textContent = 'Edit outreach';
+    $('#oc-out').innerHTML = '';
+  }
+  $$('.edit-camp').forEach(b => b.onclick = () => {
+    const c = list.find(x => x.id === b.dataset.id); if (!c) return;
+    fill(c); open(true);
+  });
+
+  if ($('#ocf')) $('#ocf').onsubmit = async e => {
+    e.preventDefault();
+    const id = $('#oc-id').value;
+    const start = $('#oc-start').value, end = $('#oc-end').value;
+    const msg = t => { $('#oc-out').innerHTML = `<div class="alert err">${esc(t)}</div>`; };
+    if (!$('#oc-name').value.trim() || !$('#oc-code').value.trim() || !start) return msg('Enter the name, code and start date.');
+    if (end && end < start) return msg('The end date cannot be before the start date.');
+    const row = {
+      name: $('#oc-name').value.trim(), code: $('#oc-code').value.trim().toUpperCase(),
+      community: $('#oc-comm').value.trim() || null, location: $('#oc-loc').value.trim() || null,
+      starts_on: start, ends_on: end || null, status: $('#oc-status').value,
+      coordinator_id: $('#oc-coord').value || null, notes: $('#oc-notes').value.trim() || null,
+    };
+    $('#oc-save').disabled = true;
+    const res = id
+      ? await sb.from('outreach_campaigns').update(row).eq('id', id)
+      : await sb.from('outreach_campaigns').insert(row);
+    $('#oc-save').disabled = false;
+    if (res.error) return msg(res.error.message.includes('duplicate') ? 'That code is already used by another outreach.' : errMsg(res.error));
+    await audit(id ? 'outreach_updated' : 'outreach_created', row.code);
+    toast(id ? 'Outreach saved' : 'Outreach created');
+    outreachPage();
+  };
+};
+window.MU_PAGES['/outreach'] = outreachPage;
 
 /* Start the application now that every screen is registered */
 window.MU_READY();

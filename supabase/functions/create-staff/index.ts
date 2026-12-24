@@ -142,5 +142,23 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
+  // ----- delete an account permanently (super administrator only; only when it has no recorded work) -----
+  if (body.action === 'delete') {
+    if (!isSuper) return json({ error: 'Only the super administrator can delete accounts.' }, 403);
+    const r = await target(body.user_id); if (r.error) return r.error;
+    if (r.t.role === 'super_admin' && r.t.status === 'active') {
+      const { count } = await admin.from('profiles').select('id', { count: 'exact', head: true })
+        .eq('role', 'super_admin').eq('status', 'active').neq('id', r.t.id);
+      if (!count) return json({ error: 'This is the last active super administrator. Add another one before deleting this account.' }, 400);
+    }
+    const { error } = await admin.from('profiles').delete().eq('id', r.t.id);
+    if (error) {
+      return json({ error: 'This account has recorded work (patients, records, prescriptions or audit history), so it cannot be deleted. Revoke it instead to keep those records intact.' }, 400);
+    }
+    await admin.auth.admin.deleteUser(r.t.id);
+    await audit('account_deleted', r.t.email);
+    return json({ ok: true });
+  }
+
   return json({ error: 'Unknown action.' }, 400);
 });

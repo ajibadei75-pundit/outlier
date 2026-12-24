@@ -35,3 +35,8 @@ Only the super administrator can do this. Open **Staff accounts**, create the ac
 - Any active super administrator can create another super administrator, or change a staff or administrator account to super administrator. The screen asks for confirmation first.
 - Any super administrator can suspend, revoke or restore another super administrator. Nobody can change their own role or status from the staff screen.
 - The database always keeps at least one active super administrator. The last one cannot be removed, suspended or revoked.
+
+## Deleting an account
+- Only the super administrator can delete an account, and the screen asks for the person's email address to confirm.
+- Deletion is allowed only when the account has no recorded work (patients registered, records entered, prescriptions, consultations, notifications sent, or audit history). Those links protect patient history, so an account with work must be revoked instead.
+- The last active super administrator cannot be deleted.

@@ -73,3 +73,12 @@
 - Phone lists read as labelled cards with aligned labels and values.
 - Browser autofill keeps the theme colours; install button stays on one line.
 - Added IMPROVEMENTS.md: research-based plan for functions, reporting, interface, speed and compliance.
+
+## 1.1.9
+- Fixed: account creation failed with "permission denied for table profiles". The server role used by the staff, backup and report functions had lost its table access. It is restored (migration omc_013_service_role_table_access). Browser users keep their restricted access.
+
+## 1.2.0
+- Super administrator can delete a staff account, with a typed confirmation. Allowed only when the account has no recorded work; otherwise the account is revoked to keep patient history intact.
+- Outreach: create as many outreaches as needed. Each has name, code, community, venue, start and end dates, status, coordinator and notes. Any saved change is recorded in the audit log.
+- Outreach list shows dates, coordinator, patient count and status, with totals at the top.
+- Staff function version 7 (delete action). Database migration omc_014 (outreach fields).
