@@ -82,3 +82,7 @@
 - Outreach: create as many outreaches as needed. Each has name, code, community, venue, start and end dates, status, coordinator and notes. Any saved change is recorded in the audit log.
 - Outreach list shows dates, coordinator, patient count and status, with totals at the top.
 - Staff function version 7 (delete action). Database migration omc_014 (outreach fields).
+
+## 1.2.1
+- Sign-in errors now name the cause: wrong email or password, email not confirmed, account locked or suspended, too many attempts, or offline.
+- Super administrator account reset to a new temporary password that must be changed at first sign-in (account health checked: confirmed, not locked, correctly stored).

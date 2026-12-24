@@ -452,6 +452,18 @@ window.welcome = function () {
 };
 
 /* ---------- LOGIN (with Remember me and password reset) ---------- */
+
+// Name the actual cause of a failed sign-in, so the person knows what to fix
+function signInMessage(error) {
+  const m = String((error && error.message) || '').toLowerCase();
+  if (!navigator.onLine) return 'You are offline. Connect to the internet and try again.';
+  if (m.includes('invalid login')) return 'The email or password is not right. Check for typing mistakes and capital letters, and make sure an old saved password is not filled in. Use "Forgot password?" if needed.';
+  if (m.includes('not confirmed')) return 'This email has not been confirmed yet. Ask the administrator to check the account.';
+  if (m.includes('banned') || m.includes('suspend') || m.includes('revoked')) return 'This account is locked or has been suspended. Contact the administrator.';
+  if (m.includes('too many') || m.includes('rate')) return 'Too many attempts. Wait a few minutes, then try again.';
+  return 'Sign-in could not be completed. Please try again. If it keeps happening, contact the administrator.';
+}
+
 window.login = function (note = '') {
   publicLayout(`
   <section class="auth-wrap"><div class="card auth-card">
@@ -487,7 +499,7 @@ window.login = function (note = '') {
     $('#si').disabled = true;
     const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
     $('#si').disabled = false;
-    if (error) return $('#lo').innerHTML = `<div class="alert err">Incorrect email or password, or the account is locked. Try again or contact your administrator.</div>`;
+    if (error) return $('#lo').innerHTML = `<div class="alert err">${esc(signInMessage(error))}</div>`;
     go('#/dashboard');
   };
 };
