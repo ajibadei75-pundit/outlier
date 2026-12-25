@@ -149,11 +149,13 @@ async function patientV3() {
 
   const printing = location.hash.startsWith('#/report');
   const isDoc = me.role === 'doctor';
-  const clinicalRead = CLINICAL.includes(me.role) || isDoc;
+  const isAdmin = isAdminRole(me.role);
+  const clinicalRead = CLINICAL.includes(me.role) || isDoc || isAdmin;
+  const canViewConsults = isDoc || isAdmin;
   const [nr, dr, cons, rx, camp] = await Promise.all([
     clinicalRead ? sb.from('nursing_records').select('*').eq('patient_id', p.id).order('recorded_at', { ascending: false }).limit(5) : { data: [] },
     sb.from('department_records').select('*, profiles(full_name)').eq('patient_id', p.id).order('recorded_at', { ascending: false }),
-    isDoc ? sb.from('consultations').select('*').eq('patient_id', p.id).order('created_at', { ascending: false }).limit(10) : { data: [] },
+    canViewConsults ? sb.from('consultations').select('*').eq('patient_id', p.id).order('created_at', { ascending: false }).limit(10) : { data: [] },
     ['doctor','pharmacist','super_admin','admin'].includes(me.role) ? sb.from('prescriptions').select('*, prescription_items(*)').eq('patient_id', p.id).order('created_at', { ascending: false }).limit(10) : { data: [] },
     p.outreach_id ? sb.from('outreach_campaigns').select('name,code').eq('id', p.outreach_id).maybeSingle() : { data: null },
   ]);
@@ -180,12 +182,10 @@ async function patientV3() {
         <div class="row-actions">${r.is_sensitive ? badge('Sensitive', 'danger') : ''}${r.corrects_id ? badge('Correction', 'info') : ''}</div></div>
         <p><b>${esc(r.summary || '')}</b></p>${detailLines(r.details)}
         ${r.remarks ? `<p class="muted">${esc(r.remarks)}</p>` : ''}</div>`).join('')).join('');
-  const deptBlock = deptHtml || (isAdminRole(me.role)
-    ? `<div class="alert info">Clinical records are restricted to authorised clinical staff.</div>`
-    : empty('clipboard', 'No departmental records yet.'));
+  const deptBlock = deptHtml || empty('clipboard', 'No departmental records yet.');
 
   // Consultations with correction (finalised records are never overwritten)
-  const consHtml = isDoc ? ((cons.data || []).length
+  const consHtml = canViewConsults ? ((cons.data || []).length
     ? cons.data.map(c => {
         const mine = corr.filter(x => x.consultation_id === c.id);
         return `<div class="card" style="margin-bottom:.6rem">
@@ -240,7 +240,7 @@ async function patientV3() {
       ${clinicalRead ? `<div class="card"><h3>Nursing vitals</h3>${nursingHtml}</div>` : ''}
     </div>
     ${clinicalRead ? `<div class="section card"><h3>Departmental findings</h3>${deptBlock}</div>` : ''}
-    ${isDoc ? `<div class="section card"><h3>Consultations</h3>${consHtml}</div>` : ''}
+    ${canViewConsults ? `<div class="section card"><h3>Consultations</h3>${consHtml}</div>` : ''}
     ${['doctor','pharmacist','super_admin','admin'].includes(me.role) ? `<div class="section card"><h3>Prescriptions</h3>${rxHtml}</div>` : ''}`);
 
   if ($('#pdfbtn')) $('#pdfbtn').onclick = async () => {
@@ -478,7 +478,7 @@ async function exportsPage() {
 
 /* ---------- REGISTER PAGES, ROUTES AND NAVIGATION ---------- */
 Object.assign(ACCESS, {
-  '/dept': [...DEPT_ROLES, 'doctor'],
+  '/dept': [...CLINICAL, 'super_admin'],
   '/outreach': ['super_admin', 'outreach_coordinator'],
   '/exports': ['super_admin', 'doctor'],
   '/report': ['doctor'],

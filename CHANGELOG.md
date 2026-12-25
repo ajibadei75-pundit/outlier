@@ -94,3 +94,15 @@
 - Phone staff list: each account is a card with labels above values; nothing is cut off.
 - Phone top bar: Install app is an icon only.
 - Staff function version 8.
+
+## 1.2.3
+- Department records are visible to every clinical role, read-only. Each role can still add records only for its own department.
+- Administrators and the super administrator can view all records: patients, departmental findings, nursing vitals, consultations and prescriptions. They cannot edit clinical records.
+- Sensitive laboratory results (e.g. HIV) remain visible only to the laboratory officer, doctors and administrators.
+- Department pages open for every clinical role. The patient file shows shared sections to clinical staff and administrators.
+- Database migration omc_015_shared_clinical_read_access.
+
+## 1.2.4 (audit)
+- Full project audit: syntax, file references, icons, element IDs, duplicate and unused code, phone layout (fixed widths, tables, input size). All clean.
+- Database advisors: password-change function now runs with the caller's own rights (migration omc_016).
+- Open, documented items: leaked-password protection is a dashboard setting (enable it); helper functions used by row rules and the two role-checked actions (dispense, stock) remain callable by signed-in staff, by design.
