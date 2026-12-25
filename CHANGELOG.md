@@ -86,3 +86,11 @@
 ## 1.2.1
 - Sign-in errors now name the cause: wrong email or password, email not confirmed, account locked or suspended, too many attempts, or offline.
 - Super administrator account reset to a new temporary password that must be changed at first sign-in (account health checked: confirmed, not locked, correctly stored).
+
+## 1.2.2
+- Temporary passwords (new account or reset) appear in a panel that stays open until closed, with Copy, Share (where the phone supports it) and WhatsApp buttons. The message includes the sign-in address, the work email and the temporary password.
+- Password reset now shows the new temporary password straight away.
+- Delete always works for the super administrator: accounts without recorded work are removed; accounts with recorded work are archived (personal details removed, access blocked, patient records kept linked).
+- Phone staff list: each account is a card with labels above values; nothing is cut off.
+- Phone top bar: Install app is an icon only.
+- Staff function version 8.

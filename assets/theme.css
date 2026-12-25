@@ -981,3 +981,36 @@ select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000p
 .badge.info{background:var(--info-bg);color:var(--info)}
 #oc-panel{animation:mu-rise .25s ease both}
 #oc-status,#oc-coord{min-height:44px}
+
+/* =====================================================================
+   v32: credentials panel, WhatsApp share, readable phone staff cards
+   ===================================================================== */
+.cred{max-width:480px}
+.cred h2{margin-bottom:.35rem}
+.cred-row{display:flex;flex-direction:column;gap:4px;padding:.75rem .9rem;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);margin:.6rem 0}
+.cred-row .label{font:700 .72rem var(--f-head);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cred-val{font:700 1.12rem var(--f-num);color:var(--text);word-break:break-all;user-select:all;letter-spacing:.02em}
+.cred-actions{display:flex;flex-wrap:wrap;gap:10px;margin:.9rem 0 .6rem}
+.cred-actions .btn{flex:1 1 130px;min-height:46px}
+.btn-wa{background:#25D366;color:#0B1F12;border:0;text-decoration:none}
+.btn-wa:hover{background:#1EBE5A;color:#0B1F12}
+.cred-note{font-size:.86rem;margin-bottom:.9rem}
+
+/* Phone: each staff record is a card; label above value; nothing cut off */
+@media (max-width:680px){
+  .table-wrap{overflow-x:visible;border:0;background:transparent}
+  table.responsive,table.responsive tbody{display:block;width:100%}
+  table.responsive tr{display:block;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.4rem 0;margin-bottom:.8rem;box-shadow:var(--shadow)}
+  table.responsive td{display:block;border:0;padding:.5rem .95rem;text-align:left}
+  table.responsive td::before{display:block;font:700 .68rem var(--f-head);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
+  table.responsive td[data-label="Name"]::before,table.responsive td[data-label="Actions"]::before{display:none}
+  table.responsive td > input,table.responsive td > select{width:100%}
+  table.responsive td[data-label="Actions"] .row-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  table.responsive td[data-label="Actions"] .btn{width:100%;min-height:44px;font-size:.88rem;padding:0 .6rem}
+  .cred-actions .btn{flex:1 1 100%}
+}
+/* Phone top bar: install is an icon only */
+@media (max-width:680px){
+  .topbar .install-go span{display:none!important}
+  .topbar .install-go{width:44px!important;min-width:44px!important;padding:0!important}
+}

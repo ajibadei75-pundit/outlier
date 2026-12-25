@@ -142,7 +142,8 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
-  // ----- delete an account permanently (super administrator only; only when it has no recorded work) -----
+  // ----- delete: removes the account. If it has recorded work, it is archived instead:
+  //       personal details are removed, access is blocked, and clinical/audit records stay linked. -----
   if (body.action === 'delete') {
     if (!isSuper) return json({ error: 'Only the super administrator can delete accounts.' }, 403);
     const r = await target(body.user_id); if (r.error) return r.error;
@@ -151,13 +152,23 @@ Deno.serve(async (req) => {
         .eq('role', 'super_admin').eq('status', 'active').neq('id', r.t.id);
       if (!count) return json({ error: 'This is the last active super administrator. Add another one before deleting this account.' }, 400);
     }
-    const { error } = await admin.from('profiles').delete().eq('id', r.t.id);
-    if (error) {
-      return json({ error: 'This account has recorded work (patients, records, prescriptions or audit history), so it cannot be deleted. Revoke it instead to keep those records intact.' }, 400);
+    const { error: delErr } = await admin.from('profiles').delete().eq('id', r.t.id);
+    if (!delErr) {
+      await admin.auth.admin.deleteUser(r.t.id);
+      await audit('account_deleted', r.t.email);
+      return json({ ok: true, archived: false });
     }
-    await admin.auth.admin.deleteUser(r.t.id);
-    await audit('account_deleted', r.t.email);
-    return json({ ok: true });
+    // Recorded work exists: archive. The profile row stays so patient history keeps its links.
+    const removedEmail = `archived-${r.t.id}@removed.invalid`;
+    const { error: arErr } = await admin.from('profiles').update({
+      full_name: 'Archived staff member', email: removedEmail, department: null, role: r.t.role,
+      status: 'revoked', status_reason: 'Account deleted by the super administrator', status_changed_at: new Date().toISOString(),
+      status_changed_by: me.id, must_change_password: false,
+    }).eq('id', r.t.id);
+    if (arErr) return json({ error: arErr.message }, 400);
+    await admin.auth.admin.updateUserById(r.t.id, { email: removedEmail, ban_duration: FOREVER });
+    await audit('account_archived', r.t.email);
+    return json({ ok: true, archived: true });
   }
 
   return json({ error: 'Unknown action.' }, 400);

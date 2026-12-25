@@ -586,6 +586,45 @@ function askReason(title, text, confirmLabel, danger) {
   });
 }
 
+
+/* ---------- TEMPORARY PASSWORD: shown in a panel that stays until closed; can be copied or shared ---------- */
+function credentialsMessage(email, password) {
+  const site = location.origin + location.pathname;
+  return `Outlier Medical Consult - staff sign-in\nSign in here: ${site}\nWork email: ${email}\nTemporary password: ${password}\n\nYou will be asked to choose your own password when you first sign in. Keep this message private.`;
+}
+function showCredentials({ email, password, heading }) {
+  document.getElementById('cred-modal')?.remove();
+  const text = credentialsMessage(email, password);
+  const canShare = typeof navigator !== 'undefined' && !!navigator.share;
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-back'; wrap.id = 'cred-modal';
+  wrap.innerHTML = `<div class="modal card cred" role="dialog" aria-modal="true" aria-labelledby="cred-t">
+    <h2 id="cred-t">${esc(heading)}</h2>
+    <p class="muted">Share these details privately with <b>${esc(email)}</b>. The password is shown only now.</p>
+    <div class="cred-row"><span class="label">Work email</span><span class="cred-val" id="cred-email">${esc(email)}</span></div>
+    <div class="cred-row"><span class="label">Temporary password</span><span class="cred-val num" id="cred-pw">${esc(password)}</span></div>
+    <div class="cred-actions">
+      <button class="btn btn-outline" id="cred-copy" type="button"><i data-lucide="copy" aria-hidden="true"></i> Copy</button>
+      <a class="btn btn-wa" id="cred-wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener"><i data-lucide="message-circle" aria-hidden="true"></i> WhatsApp</a>
+      ${canShare ? `<button class="btn btn-outline" id="cred-share" type="button"><i data-lucide="share-2" aria-hidden="true"></i> Share</button>` : ''}
+    </div>
+    <p class="muted cred-note">Recipient signs in, then must choose a new password. If they cannot sign in, reset the password from Staff Accounts.</p>
+    <button class="btn btn-block" id="cred-done" type="button">Done</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  icons();
+  const close = () => { document.removeEventListener('keydown', onKey); wrap.remove(); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  wrap.querySelector('#cred-done').onclick = close;
+  wrap.querySelector('#cred-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into WhatsApp or any app.'); }
+    catch (e) { toast('Could not copy automatically. Select the password and copy it.', 'err'); }
+  };
+  if (canShare) wrap.querySelector('#cred-share').onclick = () => navigator.share({ title: 'Outlier Medical Consult sign-in', text }).catch(() => {});
+  wrap.querySelector('#cred-done').focus();
+}
+
 window.staff = async function () {
   const isSuper = me.role === 'super_admin';
   const { data: people, error } = await sb.from('profiles')
@@ -733,7 +772,8 @@ window.staff = async function () {
     try {
       const d = await callStaff({ action: 'create', full_name: $('#sn').value.trim(), email: $('#se').value.trim(),
         role: $('#sr').value, department: $('#sd').value.trim() || null });
-      $('#sout').innerHTML = reveal(d, 'Account created for');
+      $('#sout').innerHTML = `<div class="alert ok">Account created for <b>${esc(d.email)}</b>. Share the temporary password from the panel.</div>`;
+      showCredentials({ email: d.email, password: d.temporary_password, heading: 'Account created' });
       e.target.reset();
     } catch (err) { $('#sout').innerHTML = `<div class="alert err">${esc(err.message)}</div>`; }
     btn.disabled = false;
@@ -752,9 +792,8 @@ window.staff = async function () {
       if (act === 'reset') {
         if (!confirm(`Create a new temporary password for ${b.dataset.email}? Their current password will stop working.`)) return;
         const d = await callStaff({ action: 'reset_password', user_id: id });
-        togglePanel(false);
-        $('#sout').innerHTML = reveal(d, 'New temporary password for');
-        return window.scrollTo({ top: 0, behavior: 'smooth' });
+        showCredentials({ email: d.email, password: d.temporary_password, heading: 'New temporary password' });
+        return;
       }
       if (act === 'suspend' || act === 'revoke') {
         const revoke = act === 'revoke';
@@ -768,11 +807,11 @@ window.staff = async function () {
         return staff();
       }
       if (act === 'delete') {
-        const typed = prompt(`Permanently delete ${b.dataset.name}?\nThis is only possible when the account has no recorded work. Type the email address to confirm:\n${b.dataset.email}`);
+        const typed = prompt(`Delete ${b.dataset.name}?\nIf the account has recorded work, it is archived instead: personal details are removed, access is blocked, and patient records stay linked.\nType the email address to confirm:\n${b.dataset.email}`);
         if (typed === null) return;
         if (typed.trim().toLowerCase() !== b.dataset.email.toLowerCase()) return toast('The email did not match. Nothing was deleted.', 'err');
-        await callStaff({ action: 'delete', user_id: id });
-        toast('Account deleted');
+        const dr = await callStaff({ action: 'delete', user_id: id });
+        toast(dr.archived ? 'Account archived: personal details removed, access blocked, records kept.' : 'Account deleted');
         return staff();
       }
       if (act === 'reactivate') {
